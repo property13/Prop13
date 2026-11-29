@@ -1087,7 +1087,21 @@ function PropertyFacts({ project, isMobile }) {
   );
 }
 
-function StackText({ project, sections, progress, isMobile }) {
+const propertyDetailsButtonStyle = {
+  display: 'inline-block',
+  background: CREAM,
+  color: '#000',
+  padding: '11px 24px',
+  border: 0,
+  borderRadius: 8,
+  fontFamily: sans,
+  fontWeight: 600,
+  fontSize: 12,
+  letterSpacing: '0.05em',
+  textDecoration: 'none',
+};
+
+function StackText({ project, sections, progress, isMobile, detailsUnlocked, onMoreDetails }) {
   const n = sections.length;
   const [active, setActive] = useState(0);
 
@@ -1158,28 +1172,40 @@ function StackText({ project, sections, progress, isMobile }) {
               <p style={{ fontFamily: sans, fontSize: isMobile ? STACK.bodyPxMobile : STACK.bodyPx, lineHeight: 1.75, opacity: 0.85, margin: '14px 0 0' }}>
                 {sec.text}
               </p>
-              <PropertyFacts project={project} isMobile={isMobile} />
-              <div style={{ marginTop: isMobile ? 12 : 20 }}>
-                <a
-                  href={projectEnquiryUrl(project.title)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: 'inline-block',
-                    background: CREAM,
-                    color: '#000',
-                    padding: '11px 24px',
-                    borderRadius: 8,
-                    fontFamily: sans,
-                    fontWeight: 600,
-                    fontSize: 12,
-                    letterSpacing: '0.05em',
-                    textDecoration: 'none',
-                  }}
-                >
-                  Enquire Now ↗
-                </a>
-              </div>
+              {detailsUnlocked ? (
+                <>
+                  <PropertyFacts project={project} isMobile={isMobile} />
+                  <a
+                    href={projectEnquiryUrl(project.title)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ ...propertyDetailsButtonStyle, marginTop: isMobile ? 12 : 20 }}
+                  >
+                    Enquire Now ↗
+                  </a>
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={onMoreDetails}
+                    style={{ ...propertyDetailsButtonStyle, marginTop: isMobile ? 12 : 20, cursor: 'pointer' }}>
+                    More Details
+                  </button>
+                  <div aria-hidden="true" style={{
+                  marginTop: 12,
+                  maxWidth: '42ch',
+                  fontFamily: sans,
+                  fontSize: isMobile ? 15 : 18,
+                  fontWeight: 600,
+                  lineHeight: 1.5,
+                  filter: 'blur(3px)',
+                  opacity: 0.8,
+                  userSelect: 'none',
+                  pointerEvents: 'none',
+                }}>
+                    {project.title} · Pricing, configuration and location details/n more details available text me on whatsapp and get info about it .
+                  </div>
+                </>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -1188,13 +1214,14 @@ function StackText({ project, sections, progress, isMobile }) {
   );
 }
 
-function StackedCards({ project, sections, isMobile }) {
+function StackedCards({ project, sections, isMobile, detailsUnlocked, onMoreDetails }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <StackText project={project} sections={sections} progress={scrollYProgress} isMobile={isMobile} />
+      <StackText project={project} sections={sections} progress={scrollYProgress} isMobile={isMobile}
+        detailsUnlocked={detailsUnlocked} onMoreDetails={onMoreDetails} />
       <div style={{ marginTop: `calc(${V(100)} * -1)` }}>
         {sections.map((sec, i) => (
           <StackCard key={i} sec={sec} i={i} n={sections.length} progress={scrollYProgress} isMobile={isMobile} />
@@ -2671,7 +2698,7 @@ function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories }) {
   );
 }
 
-function PropertySearch({ onOpen, canSearch, onRequestAccess }) {
+function PropertySearch({ onOpen }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const root = useRef(null);
@@ -2738,7 +2765,7 @@ function PropertySearch({ onOpen, canSearch, onRequestAccess }) {
         }
       `}</style>
       <button ref={trigger} type="button" aria-label="Search properties" aria-expanded={open}
-        aria-controls={open ? panelId : undefined} onClick={() => canSearch ? setOpen(!open) : onRequestAccess()}
+        aria-controls={open ? panelId : undefined} onClick={() => setOpen(!open)}
         style={{ display: 'grid', visibility: open ? 'hidden' : undefined, placeItems: 'center', width: 44, height: 44, padding: 0, background: 'none', color: 'inherit', border: 0, borderRadius: 6, cursor: 'pointer' }}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" />
@@ -2788,24 +2815,6 @@ export default function App() {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess();
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const pendingPropertyAction = useRef(null);
-  const requestPropertyAccess = (action) => {
-    if (propertyAccess.granted) {
-      action();
-      return;
-    }
-    pendingPropertyAction.current = action;
-    setEnquiryOpen(true);
-  };
-  const closeEnquiry = () => {
-    pendingPropertyAction.current = null;
-    setEnquiryOpen(false);
-  };
-  const continueEnquiry = () => {
-    const action = pendingPropertyAction.current;
-    closeEnquiry();
-    action?.();
-  };
   const [projectCategory, setProjectCategory] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const landingActive = pageVisible && !projectsOpen;
@@ -2839,16 +2848,19 @@ export default function App() {
       const view = state?.propertyGallery;
       const project = PROJECT_CATALOG.find(({ id }) => id === view?.projectId)
         ?? null;
-      const canRestore = propertyAccess.granted && Boolean(view?.projectsOpen);
+      const canRestore = Boolean(view?.projectsOpen);
       setProjectsOpen(canRestore);
       setSelectedProject(canRestore ? project : null);
       setProjectCategory(canRestore ? view?.categoryId ?? null : null);
     };
-    const onPopState = (event) => restoreView(event.state);
+    const onPopState = (event) => {
+      setEnquiryOpen(false);
+      restoreView(event.state);
+    };
     restoreView(window.history.state);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [propertyAccess.granted]);
+  }, []);
 
   const navigateProjectView = (showProjects, project = null, categoryId = showProjects && project ? projectCategory : null) => {
     const { history } = window;
@@ -2870,18 +2882,18 @@ export default function App() {
     setSelectedProject(project);
   };
 
-  const openProjectCategory = (categoryId) => requestPropertyAccess(() => {
+  const openProjectCategory = (categoryId) => {
     navigateProjectView(true, null, categoryId);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  });
+  };
   const goFeaturedProjects = () => {
     navigateProjectView(false);
     requestAnimationFrame(() => document.getElementById('featured-projects')?.scrollIntoView());
   };
-  const goProjects = () => requestPropertyAccess(() => {
+  const goProjects = () => {
     navigateProjectView(true);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  });
+  };
   const backToProjects = () => {
     if (window.history.state?.propertyGallery?.fromProjects) {
       window.history.back();
@@ -2889,10 +2901,10 @@ export default function App() {
     }
     goProjects();
   };
-  const openProject = (project) => requestPropertyAccess(() => {
+  const openProject = (project) => {
     navigateProjectView(true, project);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  });
+  };
   const goFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
   const goAbout = () => {
     navigateProjectView(false);
@@ -3252,7 +3264,7 @@ export default function App() {
               </button>
             </>
           )}
-          {!isMobile && <PropertySearch onOpen={openProject} canSearch={propertyAccess.granted} onRequestAccess={goProjects} />}  
+          {!isMobile && <PropertySearch onOpen={openProject} />}  
       </motion.nav>
       </header>
 
@@ -3297,26 +3309,28 @@ export default function App() {
               </motion.button>
             ))}
 
-            <motion.a
-              href={selectedProject ? projectEnquiryUrl(selectedProject.title) : WA_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMenuOpen(false)}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.1 + menuItems.length * 0.07, ease: outSoft }}
-              style={{
-                color: CREAM, fontFamily: sans, textDecoration: 'none',
-                fontSize: 'clamp(30px, 9vw, 44px)', padding: '10px 0', lineHeight: 1.2,
-              }}
-            >
-              Enquire Now
-            </motion.a>
+            {(!selectedProject || propertyAccess.granted) && (
+              <motion.a
+                href={selectedProject ? projectEnquiryUrl(selectedProject.title) : WA_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.1 + menuItems.length * 0.07, ease: outSoft }}
+                style={{
+                  color: CREAM, fontFamily: sans, textDecoration: 'none',
+                  fontSize: 'clamp(30px, 9vw, 44px)', padding: '10px 0', lineHeight: 1.2,
+                }}
+              >
+                Enquire Now
+              </motion.a>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {propertyAccess.granted && selectedProject && (
+      {selectedProject && (
         <div
           style={{
             background: BG, color: CREAM, minHeight: V(100),
@@ -3347,12 +3361,13 @@ export default function App() {
               </p>
             </div>
 
-            <StackedCards project={selectedProject} sections={selectedProject.sections} isMobile={isMobile} />
+            <StackedCards project={selectedProject} sections={selectedProject.sections} isMobile={isMobile}
+              detailsUnlocked={propertyAccess.granted} onMoreDetails={() => setEnquiryOpen(true)} />
           </div>
         </div>
       )}
 
-      {propertyAccess.granted && projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects} />}
+      {projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects} />}
 
       <div style={{ display: projectsOpen ? 'none' : 'block' }}>
         <div style={{ position: 'sticky', top: 0, height: V(100), zIndex: 0, overflow: 'hidden', background: BG }}>
@@ -3562,8 +3577,14 @@ export default function App() {
         {!projectsOpen && <DeveloperLogoSlider />}
       </div>
 
-      {enquiryOpen && (
-        <PropertyEnquiry image={HERO_IMG} onClose={closeEnquiry} onSaved={markPropertyAccessGranted} onExplore={continueEnquiry} />
+      {enquiryOpen && selectedProject && (
+        <PropertyEnquiry
+          projectTitle={selectedProject.title}
+          image={selectedProject.image || HERO_IMG}
+          onClose={() => setEnquiryOpen(false)}
+          onSaved={markPropertyAccessGranted}
+          onExplore={() => setEnquiryOpen(false)}
+        />
       )}
       <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />
     </>

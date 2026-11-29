@@ -24,7 +24,7 @@ export function usePropertyAccess() {
   return [access, () => setAccess({ granted: true })];
 }
 
-export default function PropertyEnquiry({ onClose, onSaved, onExplore, image }) {
+export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, projectTitle }) {
   const dialog = useRef(null);
   const submitting = useRef(false);
   const [phone, setPhone] = useState('');
@@ -89,11 +89,11 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image }) 
         {saved ? (
           <>
             <p>We’ve received your enquiry. A Property Gallery advisor will contact you soon.</p>
-            <button className="pg-enquiry-primary" type="button" onClick={onExplore}>Explore Properties</button>
+            <button className="pg-enquiry-primary" type="button" onClick={onExplore}>View Property Details</button>
           </>
         ) : (
           <form onSubmit={submit}>
-            <p>Speak with a Property Gallery advisor and unlock the listings.</p>
+            <p>Share your number to unlock details for {projectTitle}.</p>
             <label htmlFor="pg-enquiry-phone">Mobile number</label>
             <div className="pg-enquiry-phone">
               <span>+91</span>
@@ -113,3 +113,4 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image }) 
     </dialog>
   );
 }
+  
