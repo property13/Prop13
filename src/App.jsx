@@ -32,9 +32,9 @@ const HERO_POSTER = USE_EXTRA_HERO_FILES ? '/hero-poster.jpg' : HERO_IMG;
 const HERO_VIDEO_MOBILE = USE_EXTRA_HERO_FILES ? '/Website-Portrait.mp4' : HERO_VIDEO;
 
 const BG = '#000000';
-const CREAM = '#fbefca';
-const GOLD = '#f4d35e';
-const GOLD_DARK = '#c9971c';
+const CREAM = '#ffffff';
+const GOLD = '#c0c0c0';
+const GOLD_DARK = '#a3a3a3';
 const INK = '#14161c';
 
 const sans = 'Arial, sans-serif';
@@ -272,16 +272,16 @@ function Badge({ icon, label, to, suffix, caption, show, active, small, from, de
           fontFamily: sans,
           whiteSpace: 'nowrap',
           background: 'linear-gradient(145deg, rgba(34,37,46,.97), rgba(14,16,21,.97))',
-          border: '1px solid rgba(244,211,94,.38)',
+          border: '1px solid rgba(192,192,192,.38)',
           boxShadow:
-            '0 18px 40px rgba(10,12,18,.38), 0 0 0 4px rgba(244,211,94,.06), inset 0 1px 0 rgba(255,255,255,.1)',
+            '0 18px 40px rgba(10,12,18,.38), 0 0 0 4px rgba(192,192,192,.06), inset 0 1px 0 rgba(255,255,255,.1)',
         }}
       >
         <div
           style={{
             width: small ? 30 : 42, height: small ? 30 : 42, borderRadius: '50%', flex: 'none',
             display: 'grid', placeItems: 'center',
-            background: 'rgba(255,255,255,.06)', border: '1px solid rgba(244,211,94,.28)',
+            background: 'rgba(255,255,255,.06)', border: '1px solid rgba(192,192,192,.28)',
           }}
         >
           <Icon name={icon} size={small ? 18 : 24} />
@@ -609,7 +609,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
               transition={active ? { duration: 4.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
               style={{
                 position: 'absolute', left: '6%', right: '-6%', bottom: '-6%', height: '8%', x: shadowX,
-                borderRadius: '50%', background: 'rgba(40, 24, 12, 0.32)', filter: 'blur(22px)', pointerEvents: 'none',
+                borderRadius: '50%', background: 'rgba(24,24,24, 0.32)', filter: 'blur(22px)', pointerEvents: 'none',
               }}
             />
             <motion.div
@@ -617,7 +617,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
               transition={active ? { duration: 4.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
               style={{
                 position: 'absolute', left: '16%', right: '4%', bottom: '-3.5%', height: '3%', x: shadowX,
-                borderRadius: '50%', background: 'rgba(20, 10, 4, 0.45)', filter: 'blur(8px)', pointerEvents: 'none',
+                borderRadius: '50%', background: 'rgba(10,10,10, 0.45)', filter: 'blur(8px)', pointerEvents: 'none',
               }}
             />
           </motion.div>
@@ -813,15 +813,15 @@ function DeveloperLogoSlider() {
         .pg-logo-strip {
           position: relative; z-index: 1; isolation: isolate; overflow: hidden;
           padding-block: clamp(32px, 4vw, 56px);
-          background: radial-gradient(ellipse at 50% 0%, #1d1914 0%, #11100e 55%, #0c0c0c 100%);
-          border-block: 1px solid rgba(220,190,137,.16);
+          background: radial-gradient(ellipse at 50% 0%, #1a1a1a 0%, #101010 55%, #0c0c0c 100%);
+          border-block: 1px solid rgba(192,192,192,.16);
         }
         .pg-logo-row + .pg-logo-row {
-          border-top: 1px solid rgba(220,190,137,.16);
+          border-top: 1px solid rgba(192,192,192,.16);
           margin-top: 26px; padding-top: 24px;
         }
         .pg-logo-heading {
-          margin: 0 0 14px; padding-inline: 6vw; color: #e3c594;
+          margin: 0 0 14px; padding-inline: 6vw; color: #c0c0c0;
           font: 600 13px/1.3 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase;
         }
         .pg-logo-window {
@@ -837,8 +837,8 @@ function DeveloperLogoSlider() {
         .pg-logo-item {
           display: inline-flex; flex: none; align-items: center; justify-content: center;
           min-height: 96px; padding: 10px; border-radius: 10px;
-          border: 1px solid rgba(235,210,169,.13);
-          background: linear-gradient(145deg, rgba(255,242,216,.055), rgba(255,242,216,.015));
+          border: 1px solid rgba(204,204,204,.13);
+          background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
           box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
           box-sizing: border-box;
         }
@@ -848,7 +848,7 @@ function DeveloperLogoSlider() {
           box-sizing: border-box;
         }
         .pg-logo-mark[data-wide="true"] { width: 156px; }
-        .pg-logo-item[data-light="true"] { background: #eee8dd; }
+        .pg-logo-item[data-light="true"] { background: #ffffff; }
         .pg-logo-mark img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; scale: 1.12; }
         .pg-logo-mark img[data-zoom="true"] { scale: 1.70; }
         .pg-logo-mark img[data-invert="true"] { filter: invert(1); }
@@ -935,14 +935,13 @@ function PropertyLocationMap({isMobile,enabled}) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={current?.name||'intro'} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.28}}>
             <h2 style={{fontFamily:sans,fontSize:isMobile?'clamp(28px,7vw,39px)':'clamp(42px,4vw,68px)',fontWeight:400,lineHeight:1.1,margin:0,textShadow:'0 3px 22px rgba(0,0,0,.65)'}}>{current?.name||'India to Dubai'}</h2>
-            {/* <div style={{color:'#d7cba9',fontFamily:sans,fontSize:isMobile?11:13,letterSpacing:'.1em',marginTop:13}}>{current?.country||'A journey across destinations'}</div> */}
+            {/* <div style={{color:'#cccccc',fontFamily:sans,fontSize:isMobile?11:13,letterSpacing:'.1em',marginTop:13}}>{current?.country||'A journey across destinations'}</div> */}
           </motion.div>
         </AnimatePresence>
       </div>
-      <div style={{position:'absolute',right:isMobile?18:'4.5%',top:isMobile?'auto':'47%',bottom:isMobile?68:'auto',color:'#dfd4bc',fontFamily:sans,fontSize:10,letterSpacing:'.19em',textAlign:'right',zIndex:5,pointerEvents:'none'}}>{active<0?'00 / 08':String(active+1).padStart(1,'0')+' / 08'}</div>
       <div style={{position:'absolute',left:isMobile?22:'6%',right:isMobile?22:'6%',bottom:isMobile?37:42,zIndex:5,pointerEvents:'none'}}>
-        {/* <div style={{height:1,background:'rgba(244,211,94,.22)',overflow:'hidden'}}><motion.div style={{height:'100%',background:GOLD,scaleX:progress,transformOrigin:'left'}}/></div> */}
-        {/* <div style={{display:'flex',justifyContent:'space-between',fontFamily:sans,fontSize:9,letterSpacing:'.15em',color:'#bdb18f',marginTop:12}}><span>INDIA</span><span>SCROLL TO TRAVEL ↓</span><span>DUBAI</span></div> */}
+        {/* <div style={{height:1,background:'rgba(192,192,192,.22)',overflow:'hidden'}}><motion.div style={{height:'100%',background:GOLD,scaleX:progress,transformOrigin:'left'}}/></div> */}
+        {/* <div style={{display:'flex',justifyContent:'space-between',fontFamily:sans,fontSize:9,letterSpacing:'.15em',color:'#b3b3b3',marginTop:12}}><span>INDIA</span><span>SCROLL TO TRAVEL ↓</span><span>DUBAI</span></div> */}
       </div>
     </div>
   </section>;
@@ -1035,7 +1034,7 @@ function StackCard({ sec, i, n, progress, isMobile }) {
             overflow: 'hidden',
             borderRadius: STACK.radius,
             background: '#000',
-            border: '1px solid rgba(244,211,94,.3)',
+            border: '1px solid rgba(192,192,192,.3)',
             boxShadow: '0 30px 60px rgba(0,0,0,.45)',
             boxSizing: 'border-box',
           }}
@@ -1065,14 +1064,14 @@ function PropertyFacts({ project, isMobile }) {
   return (
     <dl style={{
       display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      margin: isMobile ? '10px 0 0' : '18px 0 0', border: '1px solid rgba(251,239,202,.22)',
-      borderRadius: 10, overflow: 'hidden', background: 'linear-gradient(135deg, #1c1810, #100f0c)',
+      margin: isMobile ? '10px 0 0' : '18px 0 0', border: '1px solid rgba(255,255,255,.22)',
+      borderRadius: 10, overflow: 'hidden', background: 'linear-gradient(135deg, #181818, #0f0f0f)',
     }}>
       {facts.map(([label, value], index) => (
         <div key={label} style={{
           gridColumn: index === 2 ? '1 / -1' : undefined,
-          borderLeft: index === 1 ? '1px solid rgba(251,239,202,.18)' : undefined,
-          borderTop: index === 2 ? '1px solid rgba(251,239,202,.18)' : undefined,
+          borderLeft: index === 1 ? '1px solid rgba(255,255,255,.18)' : undefined,
+          borderTop: index === 2 ? '1px solid rgba(255,255,255,.18)' : undefined,
           padding: isMobile ? '6px 9px' : '9px 13px',
         }}>
           <dt style={{ fontSize: 10, letterSpacing: '.11em', textTransform: 'uppercase', color: GOLD }}>
@@ -1223,7 +1222,7 @@ function Footer({ isMobile, footerRef, onProjects, onAbout, pageVisible }) {
   const logoBox = FOOTER_RING
     ? {
         width: 46, height: 46, borderRadius: '50%', display: 'grid', placeItems: 'center',
-        border: `1.5px solid ${GOLD_DARK}`, background: 'rgba(244,211,94,.06)', boxShadow: '0 0 0 4px rgba(244,211,94,.05)',
+        border: `1.5px solid ${GOLD_DARK}`, background: 'rgba(192,192,192,.06)', boxShadow: '0 0 0 4px rgba(192,192,192,.05)',
       }
     : {
         width: FOOTER_LOGO + 8, height: FOOTER_LOGO + 8, display: 'grid', placeItems: 'center',
@@ -1237,7 +1236,7 @@ function Footer({ isMobile, footerRef, onProjects, onAbout, pageVisible }) {
         background: `linear-gradient(180deg, ${BG} 0%, #050505 100%)`,
       }}
     >
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(244,211,94,.08) 1px, transparent 0)', backgroundSize: '26px 26px' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(192,192,192,.08) 1px, transparent 0)', backgroundSize: '26px 26px' }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: `linear-gradient(90deg, transparent, ${GOLD_DARK}, ${GOLD}, ${GOLD_DARK}, transparent)` }} />
 
       <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto' }}>
@@ -1536,7 +1535,7 @@ function ProjectCoverFlow({ onSelectCategory }) {
           width: var(--pg-card-width);
           height: var(--pg-card-height);
           border-radius: 12px;
-          color: #fff0cc;
+          color: #ffffff;
           text-align: left;
           opacity: 0;
           transform: translateX(-50%);
@@ -1549,7 +1548,7 @@ function ProjectCoverFlow({ onSelectCategory }) {
           height: 100%;
           overflow: hidden;
           border-radius: inherit;
-          background: #191714;
+          background: #171717;
         }
         .pg-cover-card[data-position="0"] { --pg-row: 1; }
         .pg-cover-card[data-position="-1"] { left: calc(var(--pg-arrow-rail) + var(--pg-card-width) / 2); }
@@ -1594,9 +1593,9 @@ function ProjectCoverFlow({ onSelectCategory }) {
 
         .pg-cover-caption h3 { font: 700 clamp(16px, 2.7vw, 34px)/1.1 Arial, sans-serif; margin: 0 0 6px; }
         .pg-cover-caption span { font: 500 clamp(11px, 1.1vw, 14px)/1.3 Arial, sans-serif; }
-        .pg-cover-tag { position: absolute; top: 12px; left: 12px; padding: 5px 9px; background: #fff0cc; color: #111; border-radius: 20px; font: 700 10px/1.2 Arial, sans-serif; text-transform: capitalize; }
+        .pg-cover-tag { position: absolute; top: 12px; left: 12px; padding: 5px 9px; background: #ffffff; color: #111; border-radius: 20px; font: 700 10px/1.2 Arial, sans-serif; text-transform: capitalize; }
         .pg-cover-side { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; }
-        .pg-cover-side:focus-visible { outline: 2px solid #fff0cc; outline-offset: -4px; }
+        .pg-cover-side:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }
         .pg-cover-arrow {
           position: absolute;
           z-index: 5;
@@ -1607,10 +1606,10 @@ function ProjectCoverFlow({ onSelectCategory }) {
           width: 44px;
           height: 44px;
           padding: 0;
-          border: 1px solid #fff0cc80;
+          border: 1px solid #ffffff80;
           border-radius: 50%;
-          background: #0b0a08dd;
-          color: #fff0cc;
+          background: #0a0a0add;
+          color: #ffffff;
           cursor: pointer;
           transition: background-color 180ms ease, color 180ms ease;
         }
@@ -1625,7 +1624,7 @@ function ProjectCoverFlow({ onSelectCategory }) {
         .pg-cover-arrow--next::before { transform: translateX(-2px) rotate(45deg); }
         .pg-cover-arrow--prev { left: calc((var(--pg-arrow-rail) - 44px) / 2); }
         .pg-cover-arrow--next { right: calc((var(--pg-arrow-rail) - 44px) / 2); }
-        .pg-cover-arrow:hover, .pg-cover-arrow:focus-visible { background: #fff0cc; color: #111; }
+        .pg-cover-arrow:hover, .pg-cover-arrow:focus-visible { background: #ffffff; color: #111; }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
           .pg-cover-stage { --pg-side-shrink: .90; }
 
@@ -2054,7 +2053,7 @@ function SocialScrollScreen({ progress, enabled, slideY }) {
             {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             style={{
               display: 'grid', placeItems: 'center', width: 'clamp(42px, 9vw, 68px)', aspectRatio: '1',
-              borderRadius: 14, background: 'rgba(251,239,202,.08)', border: '1px solid rgba(251,239,202,.24)',
+              borderRadius: 14, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.24)',
             }}>
             <img src={ICON_IMG[icon]} alt="" style={{ display: 'block', width: '55%', height: '55%', objectFit: 'contain' }} />
           </a>
@@ -2251,7 +2250,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
                   onClick={() => selectProject(projects.indexOf(item))}
                   style={{
                     position: 'relative', padding: 0, overflow: 'hidden', borderRadius: 8, background: BG, cursor: 'pointer',
-                    border: '2px solid rgba(255,255,255,.3)',
+                      border: 0, 
                   }}>
                   <img src={item.showcaseImage} data-original-src={item.image}
                     onError={tryNextShowcasePhoto} alt="" loading="lazy" decoding="async"
@@ -2424,8 +2423,8 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
         .pg-filters-glass {
           display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
           padding: 5px; border-radius: 16px;
-          border: 1px solid rgba(251,239,202,.20);
-          background: linear-gradient(125deg, rgba(251,239,202,.12), rgba(183,155,116,.045));
+          border: 1px solid rgba(255,255,255,.20);
+          background: linear-gradient(125deg, rgba(255,255,255,.12), rgba(157,157,157,.045));
           backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
           box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 22px rgba(0,0,0,.28);
         }
@@ -2439,22 +2438,22 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
         }
         .pg-budget-filter {
           display: inline-flex; align-items: center; gap: 6px; padding-left: 10px;
-          border: 1px solid rgba(251,239,202,.28); border-radius: 10px;
-          background: rgba(251,239,202,.08); white-space: nowrap;
-          color: #fbefca; font-size: 13px;
+          border: 1px solid rgba(255,255,255,.28); border-radius: 10px;
+          background: rgba(255,255,255,.08); white-space: nowrap;
+          color: #ffffff; font-size: 13px;
         }
         .pg-budget-filter select { background: transparent; }
-        .pg-filters-glass option { background: #211f1b; color: #fbefca; }
+        .pg-filters-glass option { background: #1f1f1f; color: #ffffff; }
         .pg-filters-toggle {
           display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
           padding: 0 14px; min-height: 48px; border-radius: 16px;
-          border: 1px solid rgba(251,239,202,.28); background: rgba(251,239,202,.08);
+          border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08);
           backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
         }
         .pg-filters-toggle[aria-expanded="true"], .pg-filters-toggle:hover,
-        .pg-filters-glass select:hover { background: rgba(251,239,202,.16); }
+        .pg-filters-glass select:hover { background: rgba(255,255,255,.16); }
         .pg-filters-reset { border: 0; background: transparent; padding: 0 8px; text-decoration: underline; }
-        .pg-filters-glass :focus-visible, .pg-filters-toggle:focus-visible { outline: 2px solid #fbefca; outline-offset: 2px; }
+        .pg-filters-glass :focus-visible, .pg-filters-toggle:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
         @media (max-width: 480px) {
           .pg-filters-toggle { min-height: 44px; }
           .pg-filters-glass { border-radius: 12px; }
@@ -2547,7 +2546,7 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
                     aria-label={`View details for ${property.title}`}
                     style={{
                       '--pg-column': column, position: 'relative', display: 'block', textAlign: 'left', color: CREAM,
-                      background: '#151410', border: '1px solid rgba(244,211,94,.23)', borderRadius: 12,
+                      background: '#141414', border: '1px solid rgba(192,192,192,.23)', borderRadius: 12,
                       height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
                       padding: 0, overflow: 'hidden', cursor: 'pointer',
                     }}>
@@ -2611,13 +2610,13 @@ function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories }) {
               aria-label={`View details for ${property.title}`}
               style={{
                 position: 'relative', display: 'block', textAlign: 'left', color: CREAM,
-                background: '#151410', border: '1px solid rgba(244,211,94,.23)', borderRadius: 12,
+                background: '#141414', border: '1px solid rgba(192,192,192,.23)', borderRadius: 12,
                 height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
                 padding: 0, overflow: 'hidden', cursor: 'pointer',
               }}>
               <img src={property.image} onError={tryNextProjectPhoto} alt="" loading="lazy" decoding="async"
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-              <span style={{ position: 'absolute', background: '#fff0cc', color: '#111', borderRadius: 20, padding: '5px 9px', fontWeight: 700, top: isMobile ? 8 : 12, left: isMobile ? 8 : 12, fontSize: isMobile ? 8 : 10 }}>
+              <span style={{ position: 'absolute', background: '#ffffff', color: '#111', borderRadius: 20, padding: '5px 9px', fontWeight: 700, top: isMobile ? 8 : 12, left: isMobile ? 8 : 12, fontSize: isMobile ? 8 : 10 }}>
                 {property.tag}
               </span>
               <span style={{
@@ -2697,12 +2696,12 @@ function PropertySearch({ onOpen }) {
         .pg-search-form:focus-within { box-shadow: inset 0 0 0 1px currentColor; }
         @media (max-width: 767px) {
           .pg-site-nav:has(> .pg-search-open) { min-width: min(240px, calc(100vw - 96px)); }
-          .pg-search-form { background: rgba(23, 23, 21, .7); color: #fbefca; backdrop-filter: blur(8px); }
+          .pg-search-form { background: rgba(23, 23, 21, .7); color: #ffffff; backdrop-filter: blur(8px); }
         }
         .pg-search-results {
           position: absolute; inset: calc(100% + 6px) 0 auto;
-          border-radius: 10px; background: #171715; color: #fbefca;
-          border: 1px solid #665e4a; padding: 6px 10px;
+          border-radius: 10px; background: #171717; color: #ffffff;
+          border: 1px solid #626262; padding: 6px 10px;
           box-shadow: 0 12px 30px rgba(0,0,0,.28);
         }
       `}</style>
@@ -2733,7 +2732,7 @@ function PropertySearch({ onOpen }) {
               {results.map((property) => (
                 <li key={property.id}>
                   <button type="button" onClick={() => select(property)}
-                    style={{ width: '100%', padding: '10px 6px', textAlign: 'left', background: 'none', color: 'inherit', border: 0, borderBottom: '1px solid #38352d', font: 'inherit', cursor: 'pointer' }}>
+                    style={{ width: '100%', padding: '10px 6px', textAlign: 'left', background: 'none', color: 'inherit', border: 0, borderBottom: '1px solid #363636', font: 'inherit', cursor: 'pointer' }}>
                     {property.title}
                   </button>
                 </li>
@@ -3171,7 +3170,7 @@ export default function App() {
             fontFamily: sans, fontSize: isMobile ? 13 : NAV_FONT, fontWeight: 500,
             color: projectsOpen ? '#fff' : headerText, pointerEvents: 'auto',
             visibility: projectsOpen ? 'visible' : phoneNavVisibility,
-            background: isMobile ? 'transparent' : 'rgba(118, 108, 77, .22)',
+            background: isMobile ? 'transparent' : 'rgba(108,108,108, .22)',
             backdropFilter: isMobile ? undefined : 'blur(8px)',
             WebkitBackdropFilter: isMobile ? undefined : 'blur(8px)',
             padding: isMobile ? 0 : '4px 5px 4px 14px',
@@ -3436,11 +3435,11 @@ export default function App() {
                 .pg-about-cta {
                   display: inline-flex; align-items: center; gap: 8px;
                   min-height: 44px; box-sizing: border-box; padding: 7px 11px;
-                  background: #000000; color: #f8f8f8; border: 1px solid #b1a0a0; border-radius: 3px;
+                  background: #000000; color: #f8f8f8; border: 1px solid #a8a8a8; border-radius: 3px;
                   font: inherit; font-size: 17px; text-decoration: none; cursor: pointer;
                 }
                 .pg-about-cta:hover { border-color: #777; }
-                .pg-about-cta:focus-visible { outline: 2px solid #15180c; outline-offset: 3px; }
+                .pg-about-cta:focus-visible { outline: 2px solid #161616; outline-offset: 3px; }
               `}</style>
               {isMobile ? (
                 <div

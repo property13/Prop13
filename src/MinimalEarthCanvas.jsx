@@ -119,7 +119,7 @@ export default function MinimalEarthCanvas({progress,isMobile,onWebGLError,reduc
     const scene=new THREE.Scene();scene.background=new THREE.Color('#05090c');
     const camera=new THREE.PerspectiveCamera(isMobile?46:39,1,.08,55);
     const ambient=new THREE.AmbientLight('#ffffff',1.45);scene.add(ambient);
-    const sun=new THREE.DirectionalLight('#fff4df',0.72);sun.position.set(5,7,9);scene.add(sun);
+    const sun=new THREE.DirectionalLight('#ffffff',0.72);sun.position.set(5,7,9);scene.add(sun);
     const earthGeometry=new THREE.SphereGeometry(1,72,48);
     const earthMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,metalness:0,emissive:'#090a0a',emissiveIntensity:.12});
     const sphere=new THREE.Mesh(earthGeometry,earthMaterial);scene.add(sphere);
@@ -138,7 +138,7 @@ export default function MinimalEarthCanvas({progress,isMobile,onWebGLError,reduc
       earthMaterial.map=texture;earthMaterial.needsUpdate=true;
       disposeList.push(texture);requestDraw();
     },undefined,()=>{ /* retain an untextured globe when image missing */ });
-    const atmosphereMaterial=new THREE.MeshBasicMaterial({color:'#b89b69',transparent:true,opacity:.025,side:THREE.BackSide,depthWrite:false});
+    const atmosphereMaterial=new THREE.MeshBasicMaterial({color:'#a6a6a6',transparent:true,opacity:.025,side:THREE.BackSide,depthWrite:false});
     const atmosphereGeometry=new THREE.SphereGeometry(1.035,48,32);
     const atmosphere=new THREE.Mesh(atmosphereGeometry,atmosphereMaterial);scene.add(atmosphere);
     disposeList.push(atmosphereGeometry,atmosphereMaterial);
@@ -147,15 +147,15 @@ export default function MinimalEarthCanvas({progress,isMobile,onWebGLError,reduc
       group.position.copy(point);
       group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),point.clone().normalize());
       const dotGeometry=new THREE.SphereGeometry(.0062,14,10);
-      const dotMaterial=new THREE.MeshBasicMaterial({color:'#f8df9b',depthTest:true});
+      const dotMaterial=new THREE.MeshBasicMaterial({color:'#d9d9d9',depthTest:true});
       const dot=new THREE.Mesh(dotGeometry,dotMaterial);group.add(dot);
       const ringGeometry=new THREE.RingGeometry(.013,.0155,32);
-      const ringMaterial=new THREE.MeshBasicMaterial({color:'#d9b46c',transparent:true,opacity:.58,side:THREE.DoubleSide,depthWrite:false});
+      const ringMaterial=new THREE.MeshBasicMaterial({color:'#b8b8b8',transparent:true,opacity:.58,side:THREE.DoubleSide,depthWrite:false});
       const ring=new THREE.Mesh(ringGeometry,ringMaterial);group.add(ring);
       scene.add(group);disposeList.push(dotGeometry,dotMaterial,ringGeometry,ringMaterial);
       return {group,ring,index};
     });
-    const routeMaterial=new THREE.LineBasicMaterial({color:'#d8b778',transparent:true,opacity:.62,depthWrite:false});
+    const routeMaterial=new THREE.LineBasicMaterial({color:'#b3b3b3',transparent:true,opacity:.62,depthWrite:false});
     disposeList.push(routeMaterial);
     const routes=[];
     for(let i=0;i<stops.length-1;i++){
