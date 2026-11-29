@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "node --env-file=.env.local -e \"require('node:child_process').spawnSync('cmd.exe', ['/d', '/c', 'npx vercel dev'], { stdio: 'inherit' })\"",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
