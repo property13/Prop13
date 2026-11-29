@@ -696,7 +696,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
               >
                 <div ref={displayRef} style={{ position: 'relative', width: '100%', height: '100%', borderRadius: '15% / 6.9%', overflow: 'hidden', isolation: 'isolate', background: '#141416' }}>
                   <video
-                    src={`${import.meta.env.BASE_URL}ownervideo.mp4`}
+                    src={`${import.meta.env.BASE_URL}ownervideo3.mp4`}
                     autoPlay
                     muted
                     loop
@@ -931,7 +931,7 @@ function PropertyLocationMap({isMobile,enabled}) {
       )}
       <div aria-hidden="true" style={{position:'absolute',inset:0,pointerEvents:'none',background:'linear-gradient(90deg,rgba(3,7,9,.62),transparent 46%,rgba(3,7,9,.13)),linear-gradient(180deg,rgba(3,7,9,.1),transparent 25%,transparent 72%,#05090c 100%)'}}/>
       <div style={{position:'absolute',left:isMobile?22:'6%',right:isMobile?22:'auto',top:isMobile?82:'33%',zIndex:5,pointerEvents:'none',textAlign:isMobile?'center':'left',maxWidth:isMobile?'none':330}}>
-        <div style={{fontFamily:sans,fontSize:14,letterSpacing:'.24em',color:GOLD,marginBottom:isMobile?10:22}}>Property Gallery / Explore</div>
+        <div style={{fontFamily:sans,fontSize:14,letterSpacing:'.24em',color:GOLD,marginBottom:isMobile?10:22}}>Property Gallery</div>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={current?.name||'intro'} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.28}}>
             <h2 style={{fontFamily:sans,fontSize:isMobile?'clamp(28px,7vw,39px)':'clamp(42px,4vw,68px)',fontWeight:400,lineHeight:1.1,margin:0,textShadow:'0 3px 22px rgba(0,0,0,.65)'}}>{current?.name||'India to Dubai'}</h2>
@@ -2004,7 +2004,7 @@ function AboutTitle({ isMobile, enabled, showFounder, setShowFounder }) {
       </h2>
       <p style={{
         display: 'grid', margin: isMobile ? '8px 0 0' : `${ABOUT.textGapTop} 0 0`,
-        maxWidth: ABOUT.textMaxWidth, fontSize: isMobile ? 'clamp(14px, 4vw, 17px)' : ABOUT.textSize,
+        maxWidth: ABOUT.textMaxWidth, fontSize: isMobile ? 'clamp(16px, 4.5vw, 20px)' : ABOUT.textSize,
         fontWeight: 400, lineHeight: isMobile ? 1.4 : 1.75, color: 'rgba(20,22,28,.82)',
       }}>
         <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
@@ -2028,36 +2028,67 @@ function AboutTitle({ isMobile, enabled, showFounder, setShowFounder }) {
   );
 }
 
-function SocialScrollScreen({ progress, enabled, slideY }) {
+function SocialScrollLink({ icon, name, href, index, progress, interactive }) {
+  const revealStart = .18 + index * .027;
+  const opacity = useTransform(progress, [revealStart, revealStart + .07], [0, 1], { ease: smoothStep });
+  const y = useTransform(opacity, [0, 1], [10, 0]);
+
+  return (
+    <motion.a href={href} aria-label={name} title={name} tabIndex={interactive ? 0 : -1}
+      {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      style={{
+        opacity, y,
+        display: 'grid', placeItems: 'center', width: 'clamp(42px, 9vw, 68px)', aspectRatio: '1',
+        borderRadius: 14, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.24)',
+      }}>
+      <img src={ICON_IMG[icon]} alt="" style={{ display: 'block', width: '55%', height: '55%', objectFit: 'contain' }} />
+    </motion.a>
+  );
+}
+
+function SocialScrollScreen({ progress, enabled, slideY, isMobile }) {
   const [interactive, setInteractive] = useState(false);
-  const opacity = useTransform(progress, [0, .16], [0, 1]);
+  const opacity = useTransform(progress, [0, .08], [0, 1]);
+  const logoY = useTransform(progress, [.08, .24], ['0svh', '-15svh'], { ease: smoothStep });
+  const headingOpacity = useTransform(progress, [.13, .22], [0, 1], { ease: smoothStep });
+  const headingY = useTransform(headingOpacity, [0, 1], [12, 0]);
+  // Match the logo width at the end of the phone zoom, where its scale is compensated.
+  const phoneHeight = isMobile ? 'min(350px, 75vw, 42svh)' : ABOUT.phoneHeight;
+  const linksReadyAt = .25 + (CONTACTS.length - 1) * .027;
+
   useEffect(() => {
-    const update = (value) => setInteractive(enabled && value >= .16 && value <= .72);
+    const update = (value) => setInteractive(enabled && value >= linksReadyAt && value <= .72);
     update(progress.get());
     return progress.on('change', update);
-  }, [enabled, progress]);
+  }, [enabled, linksReadyAt, progress]);
 
   return (
     <motion.section aria-label="Connect with Property Gallery" aria-hidden={!interactive}
       style={{
         position: 'absolute', inset: 0, zIndex: 45, opacity, y: slideY, background: BG, color: CREAM,
-        display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 22,
-        padding: '68px 6vw 24px', pointerEvents: interactive ? 'auto' : 'none',
+        display: 'grid', placeItems: 'center', padding: '0 6vw',
+        pointerEvents: interactive ? 'auto' : 'none',
       }}>
-      <h2 style={{ fontFamily: sans, fontWeight: 500, fontSize: 'clamp(25px, 5vw, 46px)', margin: 0 }}>
-        Connect with us
-      </h2>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'clamp(10px, 2vw, 20px)' }}>
-        {CONTACTS.map(({ icon, name, href }) => (
-          <a key={icon} href={href} aria-label={name} title={name} tabIndex={interactive ? 0 : -1}
-            {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            style={{
-              display: 'grid', placeItems: 'center', width: 'clamp(42px, 9vw, 68px)', aspectRatio: '1',
-              borderRadius: 14, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.24)',
-            }}>
-            <img src={ICON_IMG[icon]} alt="" style={{ display: 'block', width: '55%', height: '55%', objectFit: 'contain' }} />
-          </a>
-        ))}
+      <motion.div aria-hidden="true" style={{
+        position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', y: logoY, pointerEvents: 'none',
+      }}>
+        <img src={LOGO} alt="" style={{
+          display: 'block', width: `calc(${phoneHeight} * 0.15375)`, height: 'auto',
+          filter: 'brightness(0) invert(1)',
+        }} />
+      </motion.div>
+      <div style={{ display: 'grid', justifyItems: 'center', gap: 22, marginTop: '6svh' }}>
+        <motion.h2 style={{
+          opacity: headingOpacity, y: headingY, fontFamily: sans, fontWeight: 500,
+          fontSize: 'clamp(25px, 5vw, 46px)', margin: 0,
+        }}>
+          Connect with us
+        </motion.h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'clamp(10px, 2vw, 20px)' }}>
+          {CONTACTS.map((contact, index) => (
+            <SocialScrollLink key={contact.icon} {...contact} index={index} progress={progress} interactive={interactive} />
+          ))}
+        </div>
       </div>
     </motion.section>
   );
@@ -2250,7 +2281,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
                   onClick={() => selectProject(projects.indexOf(item))}
                   style={{
                     position: 'relative', padding: 0, overflow: 'hidden', borderRadius: 8, background: BG, cursor: 'pointer',
-                      border: 0, 
+                    border: '2px solid rgba(255,255,255,.3)',
                   }}>
                   <img src={item.showcaseImage} data-original-src={item.image}
                     onError={tryNextShowcasePhoto} alt="" loading="lazy" decoding="async"
@@ -3486,7 +3517,7 @@ export default function App() {
               )}
             </motion.div>
 
-            <SocialScrollScreen progress={socialProgress} enabled={landingActive} slideY={socialSlideY} />
+            <SocialScrollScreen progress={socialProgress} enabled={landingActive} slideY={socialSlideY} isMobile={isMobile} />
             <ProjectShowcaseReveal
               reveal={homeShowcase}
               slideY={projectsSlideY}
