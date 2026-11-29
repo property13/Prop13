@@ -1,0 +1,59 @@
+.pg-enquiry {
+  position: fixed;
+  inset: 0;
+  width: min(480px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  margin: auto;
+  border-radius: 18px;
+  overflow: auto;
+  background: #faf9f7;
+  color: #191919;
+  font: 16px/1.45 Arial, sans-serif;
+  box-shadow: 0 18px 70px #0006;
+}
+.pg-enquiry::backdrop { background: #000a; backdrop-filter: blur(4px); }
+.pg-enquiry-image {
+  position: relative;
+  height: clamp(118px, 24dvh, 210px);
+  background-color: #252525;
+  background-position: center;
+  background-size: cover;
+}
+.pg-enquiry-image > span {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  color: white;
+  font: 20px/1.05 Georgia, serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.pg-enquiry button { font: inherit; cursor: pointer; }
+.pg-enquiry button:disabled { opacity: .62; cursor: default; }
+.pg-enquiry-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #0006;
+  color: white;
+}
+.pg-enquiry-body { padding: clamp(18px, 5vw, 30px); text-align: center; }
+.pg-enquiry h2 { margin: 0; font: 600 clamp(26px, 6vw, 38px)/1.1 Georgia, serif; }
+.pg-enquiry p { margin: 10px 0 18px; }
+.pg-enquiry label { display: block; text-align: left; font-weight: 600; margin-bottom: 6px; }
+.pg-enquiry-phone { border: 1px solid #858585; border-radius: 8px; }
+.pg-enquiry-phone { display: flex; gap: 10px; align-items: center; padding-left: 12px; }
+.pg-enquiry-phone span { white-space: nowrap; border-right: 1px solid #ccc; padding-right: 10px; }
+.pg-enquiry input { color: inherit; font: inherit; box-sizing: border-box; }
+.pg-enquiry-phone input { width: 100%; min-width: 0; padding: 11px; background: transparent; }
+.pg-enquiry-phone input { border: 0; }
+.pg-enquiry label.pg-enquiry-consent { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; font-weight: 400; font-size: 13px; }
+.pg-enquiry-primary { width: 100%; padding: 12px; margin-top: 16px; border: 0; border-radius: 8px; color: white; background: #191919; }
+.pg-enquiry .pg-enquiry-error { color: #a12727; font-size: 14px; margin: 12px 0 0; }

@@ -11,6 +11,7 @@ import {
   useMotionValue,
   animate as runAnimation,
 } from 'framer-motion';
+import PropertyEnquiry, { usePropertyAccess } from './PropertyEnquiry.jsx';
 
 const MinimalEarthCanvas = lazy(() => import('./MinimalEarthCanvas.jsx'));
 const loadIPhoneModel = () => import('./IPhoneModel.jsx');
@@ -2670,7 +2671,7 @@ function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories }) {
   );
 }
 
-function PropertySearch({ onOpen }) {
+function PropertySearch({ onOpen, canSearch, onRequestAccess }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const root = useRef(null);
@@ -2737,7 +2738,7 @@ function PropertySearch({ onOpen }) {
         }
       `}</style>
       <button ref={trigger} type="button" aria-label="Search properties" aria-expanded={open}
-        aria-controls={open ? panelId : undefined} onClick={() => setOpen(!open)}
+        aria-controls={open ? panelId : undefined} onClick={() => canSearch ? setOpen(!open) : onRequestAccess()}
         style={{ display: 'grid', visibility: open ? 'hidden' : undefined, placeItems: 'center', width: 44, height: 44, padding: 0, background: 'none', color: 'inherit', border: 0, borderRadius: 6, cursor: 'pointer' }}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" />
@@ -2785,6 +2786,26 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
+  const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess();
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const pendingPropertyAction = useRef(null);
+  const requestPropertyAccess = (action) => {
+    if (propertyAccess.granted) {
+      action();
+      return;
+    }
+    pendingPropertyAction.current = action;
+    setEnquiryOpen(true);
+  };
+  const closeEnquiry = () => {
+    pendingPropertyAction.current = null;
+    setEnquiryOpen(false);
+  };
+  const continueEnquiry = () => {
+    const action = pendingPropertyAction.current;
+    closeEnquiry();
+    action?.();
+  };
   const [projectCategory, setProjectCategory] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const landingActive = pageVisible && !projectsOpen;
@@ -2818,15 +2839,16 @@ export default function App() {
       const view = state?.propertyGallery;
       const project = PROJECT_CATALOG.find(({ id }) => id === view?.projectId)
         ?? null;
-      setProjectsOpen(Boolean(view?.projectsOpen));
-      setSelectedProject(project);
-      setProjectCategory(view?.categoryId ?? null);
+      const canRestore = propertyAccess.granted && Boolean(view?.projectsOpen);
+      setProjectsOpen(canRestore);
+      setSelectedProject(canRestore ? project : null);
+      setProjectCategory(canRestore ? view?.categoryId ?? null : null);
     };
     const onPopState = (event) => restoreView(event.state);
     restoreView(window.history.state);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [propertyAccess.granted]);
 
   const navigateProjectView = (showProjects, project = null, categoryId = showProjects && project ? projectCategory : null) => {
     const { history } = window;
@@ -2848,18 +2870,18 @@ export default function App() {
     setSelectedProject(project);
   };
 
-  const openProjectCategory = (categoryId) => {
+  const openProjectCategory = (categoryId) => requestPropertyAccess(() => {
     navigateProjectView(true, null, categoryId);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  };
+  });
   const goFeaturedProjects = () => {
     navigateProjectView(false);
     requestAnimationFrame(() => document.getElementById('featured-projects')?.scrollIntoView());
   };
-  const goProjects = () => {
+  const goProjects = () => requestPropertyAccess(() => {
     navigateProjectView(true);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  };
+  });
   const backToProjects = () => {
     if (window.history.state?.propertyGallery?.fromProjects) {
       window.history.back();
@@ -2867,10 +2889,10 @@ export default function App() {
     }
     goProjects();
   };
-  const openProject = (project) => {
+  const openProject = (project) => requestPropertyAccess(() => {
     navigateProjectView(true, project);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  };
+  });
   const goFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
   const goAbout = () => {
     navigateProjectView(false);
@@ -3230,7 +3252,7 @@ export default function App() {
               </button>
             </>
           )}
-          {!isMobile && <PropertySearch onOpen={openProject} />}  
+          {!isMobile && <PropertySearch onOpen={openProject} canSearch={propertyAccess.granted} onRequestAccess={goProjects} />}  
       </motion.nav>
       </header>
 
@@ -3294,7 +3316,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {selectedProject && (
+      {propertyAccess.granted && selectedProject && (
         <div
           style={{
             background: BG, color: CREAM, minHeight: V(100),
@@ -3330,7 +3352,7 @@ export default function App() {
         </div>
       )}
 
-      {projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects} />}
+      {propertyAccess.granted && projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects} />}
 
       <div style={{ display: projectsOpen ? 'none' : 'block' }}>
         <div style={{ position: 'sticky', top: 0, height: V(100), zIndex: 0, overflow: 'hidden', background: BG }}>
@@ -3521,7 +3543,7 @@ export default function App() {
             <ProjectShowcaseReveal
               reveal={homeShowcase}
               slideY={projectsSlideY}
-              isMobile={isMobile} 
+              isMobile={isMobile}
               enabled={landingActive}
               onExplore={goProjects}
             />
@@ -3540,6 +3562,9 @@ export default function App() {
         {!projectsOpen && <DeveloperLogoSlider />}
       </div>
 
+      {enquiryOpen && (
+        <PropertyEnquiry image={HERO_IMG} onClose={closeEnquiry} onSaved={markPropertyAccessGranted} onExplore={continueEnquiry} />
+      )}
       <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />
     </>
   );
