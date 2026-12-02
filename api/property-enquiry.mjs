@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 
 const COOKIE = 'pg_property_access';
-const ACCESS_SECONDS = 7 * 24 * 60 * 60;
+const ACCESS_SECONDS = 24 * 60 * 60;
 let connection;
 
 function connect(uri) {
