@@ -14,8 +14,7 @@ import {
 import PropertyEnquiry, { usePropertyAccess } from './PropertyEnquiry.jsx';
 
 const MinimalEarthCanvas = lazy(() => import('./MinimalEarthCanvas.jsx'));
-const loadIPhoneModel = () => import('./IPhoneModel.jsx');
-const IPhoneModel = lazy(loadIPhoneModel);
+const IPhoneModel = lazy(() => import('./IPhoneModel.jsx'));
 const SHOWCASE_HOLD_VH = 75;
 const SOCIAL_SCROLL_VH = 110;
 
@@ -110,7 +109,6 @@ const VERT_DUR = 1.1;
 const IMG_DELAY = 0.3;
 const IMG_DUR = 2.0;
 const IMG_ZOOM_DUR = 2.6;
-const UNLOCK_AFTER = 3.6;
 
 const STMT_VH = 340;
 const STMT_BASE_VH = 140;
@@ -426,6 +424,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
   const showRef = useRef(false);
   const layoutRef = useRef(null);
   const displayRef = useRef(null);
+  const screenVideoRef = useRef(null);
   const inView = useInView(layoutRef);
   const nearViewport = useInView(layoutRef, { once: true, margin: '600px 0px' });
   const [modelReady, setModelReady] = useState(false);
@@ -436,6 +435,26 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
     return Math.min(1, Math.max(0, facing * 12));
   });
   const active = enabled && inView;
+  const showScreenVideo = nearViewport && !reducedMotion;
+
+  useEffect(() => {
+    const video = screenVideoRef.current;
+    if (!video || !active || !showScreenVideo) return undefined;
+    let wasVisible;
+    const update = (value) => {
+      const visible = value < (small ? 0.96 : 1);
+      if (visible === wasVisible) return;
+      wasVisible = visible;
+      if (visible) video.play().catch(() => {});
+      else video.pause();
+    };
+    update(expansion.get());
+    const unsubscribe = expansion.on('change', update);
+    return () => {
+      unsubscribe();
+      video.pause();
+    };
+  }, [active, expansion, showScreenVideo, small]);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -450,10 +469,10 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
   const [displaySize, setDisplaySize] = useState(null);
 
   useEffect(() => {
-    if (small || !active || expanding) return undefined;
+    if (small || !active || expanding || reducedMotion) return undefined;
     const controls = runAnimation(floatY, [0, -8, 0], { duration: 4.5, repeat: Infinity, ease: 'easeInOut' });
     return () => controls.stop();
-  }, [small, active, expanding, floatY]);
+  }, [small, active, expanding, floatY, reducedMotion]);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -477,7 +496,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
   }, [enabled, progress, expansion, small]);
 
   useEffect(() => {
-    if (small || !active) return undefined;
+    if (small || !active || reducedMotion) return undefined;
     const move = (e) => {
       mx.set((e.clientX / window.innerWidth) * 2 - 1);
       my.set((e.clientY / window.innerHeight) * 2 - 1);
@@ -490,7 +509,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
       document.removeEventListener('pointerleave', leave);
       leave();
     };
-  }, [small, active, mx, my]);
+  }, [small, active, mx, my, reducedMotion]);
 
   useEffect(() => {
     const el = layoutRef.current;
@@ -678,7 +697,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
             )}
             {nearViewport && (
               <Suspense fallback={null}>
-                <IPhoneModel displayRef={displayRef} onReady={setModelReady} ready={modelReady} zoom={small ? zs : desktopScale} yaw={yaw} pitch={pitch} />
+                <IPhoneModel displayRef={displayRef} onReady={setModelReady} ready={modelReady} active={active} zoom={small ? zs : desktopScale} yaw={yaw} pitch={pitch} />
               </Suspense>
             )}
 
@@ -696,14 +715,15 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
                 }}
               >
                 <div ref={displayRef} style={{ position: 'relative', width: '100%', height: '100%', borderRadius: '15% / 6.9%', overflow: 'hidden', isolation: 'isolate', background: '#141416' }}>
-                  <video
+                  {showScreenVideo && <video
+                    ref={screenVideoRef}
                     src={`${import.meta.env.BASE_URL}ownervideo3.mp4`}
-                    autoPlay
                     muted
                     loop
                     playsInline
+                    preload="none"
                     style={{ position: 'absolute', top: '-3%', left: 0, display: 'block', width: '100%', height: '103%', objectFit: 'fill', pointerEvents: 'none' }}
-                  />
+                  />}
                   <div
                     aria-hidden="true"
                     style={{
@@ -749,8 +769,8 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
         {small ? (
           <motion.div
             style={{ position: 'relative', justifySelf: 'center' }}
-            animate={active && !expanding ? { y: [0, -8, 0] } : { y: 0 }}
-            transition={active && !expanding ? { duration: 4.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.4 }}
+            animate={active && !expanding && !reducedMotion ? { y: [0, -8, 0] } : { y: 0 }}
+            transition={active && !expanding && !reducedMotion ? { duration: 4.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.4 }}
           >
             {phone}
           </motion.div>
@@ -1186,24 +1206,31 @@ function StackText({ project, sections, progress, isMobile, detailsUnlocked, onM
                 </>
               ) : (
                 <>
+                  <div aria-hidden="true" style={{
+                    display: 'grid', gap: isMobile ? 4 : 6, marginTop: isMobile ? 8 : 14,
+                    fontFamily: sans, fontSize: isMobile ? 14 : 17, fontWeight: 600, lineHeight: 1.4,
+                    userSelect: 'none', pointerEvents: 'none',
+                  }}>
+                    <div style={{ filter: 'blur(1px)', opacity: .9 }}>{project.title} · Property highlights</div>
+                    <div style={{ filter: 'blur(2.5px)', opacity: .8 }}>Available layouts and pricing information</div>
+                    <div style={{ filter: 'blur(4px)', opacity: .68 }}>Location, amenities and site visit details</div>
+                    {sec.image && (
+                      <div style={{
+                        width: '100%', maxWidth: 380, height: isMobile ? 'clamp(40px, 6svh, 60px)' : 88,
+                        marginTop: 4, borderRadius: 8, overflow: 'hidden', background: '#171717',
+                      }}>
+                        <img src={sec.image} onError={sec.onImageError} alt="" loading="lazy" decoding="async"
+                          style={{
+                            display: 'block', width: '100%', height: '100%', objectFit: 'cover',
+                            filter: 'blur(8px)', transform: 'scale(1.15)', opacity: .75,
+                          }} />
+                      </div>
+                    )}
+                  </div>
                   <button type="button" onClick={onMoreDetails}
-                    style={{ ...propertyDetailsButtonStyle, marginTop: isMobile ? 12 : 20, cursor: 'pointer' }}>
+                    style={{ ...propertyDetailsButtonStyle, marginTop: isMobile ? 10 : 14, cursor: 'pointer' }}>
                     More Details
                   </button>
-                  <div aria-hidden="true" style={{
-                  marginTop: 12,
-                  maxWidth: '42ch',
-                  fontFamily: sans,
-                  fontSize: isMobile ? 15 : 18,
-                  fontWeight: 600,
-                  lineHeight: 1.5,
-                  filter: 'blur(3px)',
-                  opacity: 0.8,
-                  userSelect: 'none',
-                  pointerEvents: 'none',
-                }}>
-                    {project.title} · Pricing, configuration and location details/n more details available text me on whatsapp and get info about it .
-                  </div>
                 </>
               )}
             </motion.div>
@@ -2808,10 +2835,10 @@ function PropertySearch({ onOpen }) {
 export default function App() {
   const [showFounder, setShowFounder] = useState(false);
   const isMobile = useIsMobile();
+  const reducedMotion = useReducedMotion();
   const pageVisible = usePageVisible();
   const [stage, setStage] = useState(0);
   const [ready, setReady] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess();
   const [enquiryOpen, setEnquiryOpen] = useState(false);
@@ -2995,10 +3022,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadIPhoneModel().then((module) => module.preloadIPhoneModel?.()).catch(() => {});
-  }, []);
-
-  useEffect(() => {
     const img = new Image();
     img.src = HERO_IMG;
     const imgP = img.decode ? img.decode() : Promise.resolve();
@@ -3037,7 +3060,7 @@ export default function App() {
 
   useEffect(() => {
     const v = heroVideoRef.current;
-    if (!v || !ready || !landingActive) return undefined;
+    if (!v || stage < 2 || !landingActive || reducedMotion) return undefined;
     v.muted = true;
     v.defaultMuted = true;
     v.setAttribute('playsinline', '');
@@ -3060,34 +3083,18 @@ export default function App() {
       v.pause();
       window.removeEventListener('touchstart', tryPlay);
     };
-  }, [ready, landingActive, enterRaw]);
+  }, [stage, landingActive, enterRaw, reducedMotion]);
 
   useEffect(() => {
-    if (!ready) return;
-    const t1 = setTimeout(() => setStage(1), 1800);
-    const t2 = setTimeout(() => setStage(2), 3200);
-    const t3 = setTimeout(() => setUnlocked(true), (3.2 + UNLOCK_AFTER) * 1000);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, [ready]);
-
-  useEffect(() => {
-    if (unlocked || projectsOpen) return;
-    const stop = (e) => e.preventDefault();
-    const keys = (e) => {
-      if ([' ', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp'].includes(e.key)) e.preventDefault();
-    };
-    const reset = () => window.scrollTo(0, 0);
-    window.addEventListener('wheel', stop, { passive: false });
-    window.addEventListener('touchmove', stop, { passive: false });
-    window.addEventListener('keydown', keys);
-    window.addEventListener('scroll', reset);
-    return () => {
-      window.removeEventListener('wheel', stop);
-      window.removeEventListener('touchmove', stop);
-      window.removeEventListener('keydown', keys);
-      window.removeEventListener('scroll', reset);
-    };
-  }, [unlocked, projectsOpen]);
+    if (!ready) return undefined;
+    if (reducedMotion) {
+      setStage(2);
+      return undefined;
+    }
+    const t1 = setTimeout(() => setStage((current) => Math.max(current, 1)), 650);
+    const t2 = setTimeout(() => setStage(2), 1450);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [ready, reducedMotion]);
 
   useEffect(() => {
     if (projectsOpen) return undefined;
@@ -3159,14 +3166,16 @@ export default function App() {
       ? { left: { duration: SPLIT_DUR, ease: inOut }, x: { duration: SPLIT_DUR, ease: inOut } }
       : { top: { duration: VERT_DUR, ease: inOut }, y: { duration: VERT_DUR, ease: inOut } };
 
+  const aboutConnectMessage = 'Hi Property Gallery! I would like to explore your available properties. Could you please share some details and help me arrange a viewing?';
+  const aboutConnectUrl = `${WA_URL}?text=${encodeURIComponent(aboutConnectMessage)}`;
   const aboutCta = showFounder ? (
-    <a className="pg-about-cta pg-nav-roll" href={WA_URL} target="_blank" rel="noopener noreferrer">
+    <a className="pg-about-cta pg-nav-roll" href={aboutConnectUrl} target="_blank" rel="noopener noreferrer">
       <RollingNavLabel>Connect</RollingNavLabel> <span aria-hidden="true">↗</span>
     </a>
   ) : (
-    <button className="pg-about-cta pg-nav-roll" type="button" onClick={goProjects}>
+    <a className="pg-about-cta pg-nav-roll" href="https://www.google.com/search?q=Property+Gallery" target="_blank" rel="noopener noreferrer">
       <RollingNavLabel>Explore</RollingNavLabel> <span aria-hidden="true">↗</span>
-    </button>
+    </a>
   );
 
   return (
@@ -3381,7 +3390,7 @@ export default function App() {
               initial={{ opacity: 0, clipPath: pill }}
               animate={stage >= 2 ? { opacity: 1, clipPath: [pill, mid, FULL] } : { opacity: 0, clipPath: pill }}
               transition={
-                stage >= 2
+                stage >= 2 && !reducedMotion
                   ? {
                       opacity: { duration: 0.5, delay: IMG_DELAY },
                       clipPath: { duration: IMG_DUR, delay: IMG_DELAY, times: [0, 0.5, 1], ease: [outExpo, inOut] },
@@ -3392,12 +3401,12 @@ export default function App() {
             >
               <motion.video
                 ref={heroVideoRef}
-                src={isMobile ? HERO_VIDEO_MOBILE : HERO_VIDEO}
+                src={stage >= 1 && !reducedMotion ? (isMobile ? HERO_VIDEO_MOBILE : HERO_VIDEO) : undefined}
                 poster={HERO_POSTER}
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
                 initial={{ scale: 1.25 }}
                 animate={{ scale: stage >= 2 ? 1 : 1.25 }}
                 transition={{ duration: IMG_ZOOM_DUR, delay: stage >= 2 ? IMG_DELAY : 0, ease: outExpo }}

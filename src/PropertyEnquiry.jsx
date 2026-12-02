@@ -3,6 +3,25 @@ import './PropertyEnquiry.css';
 
 const endpoint = '/api/property-enquiry';
 
+const COUNTRY_CODES = [
+  {
+    code: '+91',
+    label: '+91 (IN)',
+    maxLength: 10,
+    regex: /^[6-9]\d{9}$/,
+    placeholder: 'Enter 10-digit mobile number',
+    errorMsg: 'Enter a valid 10-digit Indian mobile number and confirm that we can contact you.',
+  },
+  {
+    code: '+971',
+    label: '+971 (AE)',
+    maxLength: 9,
+    regex: /^5\d{8}$/,
+    placeholder: 'Enter 9-digit Dubai mobile number',
+    errorMsg: 'Enter a valid 9-digit Dubai (+971) mobile number and confirm that we can contact you.',
+  },
+];
+
 export function usePropertyAccess() {
   const [access, setAccess] = useState({ granted: false });
 
@@ -27,11 +46,15 @@ export function usePropertyAccess() {
 export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, projectTitle }) {
   const dialog = useRef(null);
   const submitting = useRef(false);
+  const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+
+  const selectedCountry =
+    COUNTRY_CODES.find((item) => item.code === countryCode) || COUNTRY_CODES[0];
 
   useEffect(() => {
     const element = dialog.current;
@@ -48,21 +71,35 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
     if (saved) dialog.current.querySelector('.pg-enquiry-primary')?.focus();
   }, [saved]);
 
+  function handleCountryChange(event) {
+    const nextCode = event.target.value;
+    const nextConfig = COUNTRY_CODES.find((item) => item.code === nextCode) || COUNTRY_CODES[0];
+    setCountryCode(nextCode);
+    setPhone((prev) => prev.replace(/\D/g, '').slice(0, nextConfig.maxLength));
+    setError('');
+  }
+
   async function submit(event) {
     event.preventDefault();
     if (submitting.current) return;
-    if (!/^[6-9]\d{9}$/.test(phone) || !consent) {
-      setError('Enter a valid Indian mobile number and confirm that we can contact you.');
+    if (!selectedCountry.regex.test(phone) || !consent) {
+      setError(selectedCountry.errorMsg);
       return;
     }
     submitting.current = true;
     setBusy(true);
     setError('');
     try {
+      const fullPhone = `${selectedCountry.code}${phone}`;
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, consent }),
+        body: JSON.stringify({
+          phone: fullPhone,
+          countryCode: selectedCountry.code,
+          nationalNumber: phone,
+          consent,
+        }),
         signal: AbortSignal.timeout(15_000),
       });
       const result = response.ok ? await response.json() : null;
@@ -96,10 +133,30 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
             <p>Share your number to unlock details for {projectTitle}.</p>
             <label htmlFor="pg-enquiry-phone">Mobile number</label>
             <div className="pg-enquiry-phone">
-              <span>+91</span>
+              <select
+                aria-label="Country code"
+                value={countryCode}
+                onChange={handleCountryChange}
+                disabled={busy}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'inherit',
+                  font: 'inherit',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  outline: 'none',
+                }}
+              >
+                {COUNTRY_CODES.map((item) => (
+                  <option key={item.code} value={item.code} style={{ color: '#111827', background: '#ffffff' }}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
               <input id="pg-enquiry-phone" type="tel" autoComplete="tel-national" inputMode="numeric"
-                value={phone} placeholder="Enter your mobile number" required disabled={busy}
-                onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} />
+                value={phone} placeholder={selectedCountry.placeholder} required disabled={busy}
+                onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, selectedCountry.maxLength))} />
             </div>
             <label className="pg-enquiry-consent">
               <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required disabled={busy} />
@@ -113,4 +170,3 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
     </dialog>
   );
 }
-  

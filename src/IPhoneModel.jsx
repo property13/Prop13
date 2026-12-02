@@ -14,12 +14,15 @@ function loadModel() {
   return modelRequest;
 }
 
-// Warm the shared GLB request before the viewer enters the viewport.
-export const preloadIPhoneModel = () => loadModel().catch(() => {});
-
-export default function IPhoneModel({ displayRef, image, onReady, ready, zoom, yaw, pitch }) {
+export default function IPhoneModel({ displayRef, image, onReady, ready, active, zoom, yaw, pitch }) {
   const hostRef = useRef(null);
   const viewerRef = useRef(null);
+  const activeRef = useRef(false);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) viewerRef.current?.draw();
+  }, [active]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -109,10 +112,10 @@ export default function IPhoneModel({ displayRef, image, onReady, ready, zoom, y
         requestDraw();
       };
       const draw = () => {
-        if (disposed || !width || !height || renderer.getContext().isContextLost()) return;
+        if (disposed || !activeRef.current || !width || !height || renderer.getContext().isContextLost()) return;
         // Allocate pixels for the CSS-transformed size, not the layout box.
-        const pixelBudget = 6_000_000;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelBudget = 2_000_000;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const requested = Math.ceil(Math.max(1, zoom.get()) * dpr * 4) / 4;
         const density = Math.min(requested, Math.sqrt(pixelBudget / (width * height)), 4096 / Math.max(width, height));
         const nextWidth = Math.round(width * density);
@@ -138,7 +141,7 @@ export default function IPhoneModel({ displayRef, image, onReady, ready, zoom, y
       };
 
       const requestDraw = () => {
-        if (frame || disposed) return;
+        if (frame || disposed || !activeRef.current) return;
         frame = requestAnimationFrame(() => {
           frame = 0;
           draw();
