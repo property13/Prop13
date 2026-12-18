@@ -1,3 +1,10 @@
+import { galleryPhoto } from './galleryImages'
+import { residenceCollections } from './residenceCollections'
+import { emperor, newResidences, residentialProject } from './residentialProjects'
+import { delphineDetails, oliveGreens, vrikshya } from './expresswayProjects'
+import ProjectDetail from './ProjectDetail'
+import { waterside } from './waterside'
+import { imperialGardens } from './imperialGardens'
 import { lazy, Suspense, useState, useEffect, useRef, useId, useCallback } from 'react';
 import {
   motion,
@@ -717,7 +724,7 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
                 <div ref={displayRef} style={{ position: 'relative', width: '100%', height: '100%', borderRadius: '15% / 6.9%', overflow: 'hidden', isolation: 'isolate', background: '#141416' }}>
                   {showScreenVideo && <video
                     ref={screenVideoRef}
-                    src={`${import.meta.env.BASE_URL}ownervideo3.mp4`}
+                    src={`${import.meta.env.BASE_URL}ownervideo4.mp4`}
                     muted
                     loop
                     playsInline
@@ -998,266 +1005,6 @@ function GoldLine({active}) {
   );
 }
 
-const STACK = {
-  maxWidth: 1200,
-  imageWidthPct: 56,
-  textGap: 56,
-  textGapMobile: 22,
-  heightVh: 72,
-  heightVhMobile: 42,
-  topVh: 13,
-  topVhMobile: 11,
-  radius: 28,
-  imageZoom: 1.2,
-  titlePx: 40,
-  titlePxMobile: 24,
-  bodyPx: 16,
-  bodyPxMobile: 13.5,
-  peekPx: 0,
-  shrink: 0.05,
-  tiltDeg: 5,
-};
-
-function StackCard({ sec, i, n, progress, isMobile }) {
-  const isLast = i === n - 1;
-  const depth = n - 1 - i;
-  const start = n > 1 ? i / (n - 1) : 0;
-
-  const inRange = isLast ? [0, 1] : [start, 1];
-  const scale = useTransform(progress, inRange, isLast ? [1, 1] : [1, 1 - depth * STACK.shrink]);
-  const rotate = useTransform(progress, inRange, isLast ? [0, 0] : [0, depth * STACK.tiltDeg]);
-  const counterRotate = useTransform(rotate, (v) => -v);
-
-  return (
-    <div
-      style={{
-        position: 'sticky',
-        top: 0,
-        height: V(100),
-        boxSizing: 'border-box',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-        pointerEvents: 'none',
-        paddingTop: `calc(${V(isMobile ? STACK.topVhMobile : STACK.topVh)} + ${i * STACK.peekPx}px)`,
-      }}
-    >
-      <div style={{ width: '100%', maxWidth: STACK.maxWidth, display: 'flex' }}>
-        <motion.div
-          style={{
-            scale,
-            rotate,
-            transformOrigin: '50% 50%',
-            willChange: 'transform',
-            flex: isMobile ? '0 0 100%' : `0 0 ${STACK.imageWidthPct}%`,
-            width: isMobile ? '100%' : undefined,
-            height: V(isMobile ? STACK.heightVhMobile : STACK.heightVh),
-            overflow: 'hidden',
-            borderRadius: STACK.radius,
-            background: '#000',
-            border: '1px solid rgba(192,192,192,.3)',
-            boxShadow: '0 30px 60px rgba(0,0,0,.45)',
-            boxSizing: 'border-box',
-          }}
-        >
-          <motion.img
-            src={sec.image}
-            onError={sec.onImageError}
-            alt={sec.title}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-            style={{ rotate: counterRotate, width: '100%', height: '100%', objectFit: 'cover', display: 'block', scale: STACK.imageZoom }}
-          />
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
-function PropertyFacts({ project, isMobile }) {
-  const location = project.location || project.subtitle?.split(' · ').at(-1) || 'On request';
-  const facts = [
-    ['Price', project.price || project.referencePrice || 'On request'],
-    [/^[\d,]+[–-]/.test(project.specs ?? '') ? 'Size' : 'Configuration', project.specs || 'On request'],
-    ['Location', location],
-  ];
-
-  return (
-    <dl style={{
-      display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      margin: isMobile ? '10px 0 0' : '18px 0 0', border: '1px solid rgba(255,255,255,.22)',
-      borderRadius: 10, overflow: 'hidden', background: 'linear-gradient(135deg, #181818, #0f0f0f)',
-    }}>
-      {facts.map(([label, value], index) => (
-        <div key={label} style={{
-          gridColumn: index === 2 ? '1 / -1' : undefined,
-          borderLeft: index === 1 ? '1px solid rgba(255,255,255,.18)' : undefined,
-          borderTop: index === 2 ? '1px solid rgba(255,255,255,.18)' : undefined,
-          padding: isMobile ? '6px 9px' : '9px 13px',
-        }}>
-          <dt style={{ fontSize: 10, letterSpacing: '.11em', textTransform: 'uppercase', color: GOLD }}>
-            {label}
-          </dt>
-          <dd style={{ margin: '3px 0 0', fontSize: isMobile ? 12 : 15, lineHeight: 1.3, fontWeight: 600, color: CREAM, overflowWrap: 'anywhere' }}>
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-const propertyDetailsButtonStyle = {
-  display: 'inline-block',
-  background: CREAM,
-  color: '#000',
-  padding: '11px 24px',
-  border: 0,
-  borderRadius: 8,
-  fontFamily: sans,
-  fontWeight: 600,
-  fontSize: 12,
-  letterSpacing: '0.05em',
-  textDecoration: 'none',
-};
-
-function StackText({ project, sections, progress, isMobile, detailsUnlocked, onMoreDetails }) {
-  const n = sections.length;
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    let previous;
-    const update = (v) => {
-      const index = Math.min(n - 1, Math.max(0, Math.round(v * (n - 1))));
-      if (index === previous) return;
-      previous = index;
-      setActive(index);
-    };
-    update(progress.get());
-    return progress.on('change', update);
-  }, [progress, n]);
-
-  const sec = sections[active];
-
-  return (
-    <div
-      style={{
-        position: 'sticky',
-        top: 0,
-        height: V(100),
-        boxSizing: 'border-box',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-        pointerEvents: 'none',
-        paddingTop: V(isMobile ? STACK.topVhMobile : STACK.topVh),
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: STACK.maxWidth,
-          display: 'flex',
-          flexDirection: isMobile ? 'column' : 'row',
-          gap: isMobile ? STACK.textGapMobile : STACK.textGap,
-          height: isMobile ? `calc(${V(100)} - ${V(STACK.topVhMobile)})` : V(STACK.heightVh),
-        }}
-      >
-        <div
-          style={{
-            flex: isMobile ? '0 0 auto' : `0 0 ${STACK.imageWidthPct}%`,
-            height: isMobile ? V(STACK.heightVhMobile) : undefined,
-          }}
-        />
-
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: isMobile ? 'flex-start' : 'center' }}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active}
-              initial={{ opacity: 0, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, filter: 'blur(8px)' }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
-              style={{ color: CREAM, pointerEvents: 'auto' }}
-            >
-              <span style={{ fontFamily: sans, fontSize: 12, letterSpacing: '0.22em', color: GOLD_DARK }}>
-                {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
-              </span>
-              <div style={{ fontFamily: sans, fontSize: 12, letterSpacing: '0.22em', textTransform: 'capitalize', color: GOLD, marginTop: 10 }}>
-                {sec.sub}
-              </div>
-              <h3 style={{ fontFamily: sans, fontWeight: 400, fontSize: isMobile ? STACK.titlePxMobile : STACK.titlePx, margin: '10px 0 0', color: '#fff', lineHeight: 1.15 }}>
-                {sec.title}
-              </h3>
-              <p style={{ fontFamily: sans, fontSize: isMobile ? STACK.bodyPxMobile : STACK.bodyPx, lineHeight: 1.75, opacity: 0.85, margin: '14px 0 0' }}>
-                {sec.text}
-              </p>
-              {detailsUnlocked ? (
-                <>
-                  <PropertyFacts project={project} isMobile={isMobile} />
-                  <a
-                    href={projectEnquiryUrl(project.title)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ ...propertyDetailsButtonStyle, marginTop: isMobile ? 12 : 20 }}
-                  >
-                    Enquire Now ↗
-                  </a>
-                </>
-              ) : (
-                <>
-                  <div aria-hidden="true" style={{
-                    display: 'grid', gap: isMobile ? 4 : 6, marginTop: isMobile ? 8 : 14,
-                    fontFamily: sans, fontSize: isMobile ? 14 : 17, fontWeight: 600, lineHeight: 1.4,
-                    userSelect: 'none', pointerEvents: 'none',
-                  }}>
-                    <div style={{ filter: 'blur(1px)', opacity: .9 }}>{project.title} · Property highlights</div>
-                    <div style={{ filter: 'blur(2.5px)', opacity: .8 }}>Available layouts and pricing information</div>
-                    <div style={{ filter: 'blur(4px)', opacity: .68 }}>Location, amenities and site visit details</div>
-                    {sec.image && (
-                      <div style={{
-                        width: '100%', maxWidth: 380, height: isMobile ? 'clamp(40px, 6svh, 60px)' : 88,
-                        marginTop: 4, borderRadius: 8, overflow: 'hidden', background: '#171717',
-                      }}>
-                        <img src={sec.image} onError={sec.onImageError} alt="" loading="lazy" decoding="async"
-                          style={{
-                            display: 'block', width: '100%', height: '100%', objectFit: 'cover',
-                            filter: 'blur(8px)', transform: 'scale(1.15)', opacity: .75,
-                          }} />
-                      </div>
-                    )}
-                  </div>
-                  <button type="button" onClick={onMoreDetails}
-                    style={{ ...propertyDetailsButtonStyle, marginTop: isMobile ? 10 : 14, cursor: 'pointer' }}>
-                    More Details
-                  </button>
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StackedCards({ project, sections, isMobile, detailsUnlocked, onMoreDetails }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <StackText project={project} sections={sections} progress={scrollYProgress} isMobile={isMobile}
-        detailsUnlocked={detailsUnlocked} onMoreDetails={onMoreDetails} />
-      <div style={{ marginTop: `calc(${V(100)} * -1)` }}>
-        {sections.map((sec, i) => (
-          <StackCard key={i} sec={sec} i={i} n={sections.length} progress={scrollYProgress} isMobile={isMobile} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Footer({ isMobile, footerRef, onProjects, onAbout, pageVisible }) {
   const inView = useInView(footerRef);
   const active = pageVisible && inView;
@@ -1417,13 +1164,13 @@ const PROJECTS = [
         image: '/Experion2.jpg',
       },
       {
-        title: 'Grand Architecture',
+        group: 'Architecture', title: 'Grand Architecture',
         sub: 'Iconic Towers & Facade',
         text: 'Striking geometric design and high-rise structural brilliance that commands the Sector 88A skyline with effortless elegance.',
         image: '/Experion1.jpg',
       },
       {
-        title: 'World-Class Amenities',
+        group: 'Amenities', title: 'World-Class Amenities',
         sub: 'Clubhouse, Pools & Wellness',
         text: 'Equipped with Olympic-length swimming pools, state-of-the-art gymnasiums, sports arenas, and dedicated yoga sanctuaries.',
         image: EXP_IMG,
@@ -1448,7 +1195,7 @@ const PROJECTS = [
         image: ALI_IMG,
       },
       {
-        title: 'Private Lagoon & Pools',
+        group: 'Amenities', title: 'Private Lagoon & Pools',
         sub: 'Exotic Water Features',
         text: 'Sunken bars, infinity pools, and tropical landscaping crafted to offer a permanent vacation vibe.',
         image: HERO_IMG,
@@ -1473,7 +1220,7 @@ const PROJECTS = [
         image: DEL_IMG,
       },
       {
-        title: 'Elite Urban Interiors',
+        group: 'Interiors', title: 'Elite Urban Interiors',
         sub: 'Bespoke Craftsmanship',
         text: 'Italian marble flooring, designer fittings, and expansive balconies engineered for modern connoisseurs.',
         image: HERO_IMG,
@@ -1498,7 +1245,7 @@ const PROJECTS = [
         image: MUM_IMG,
       },
       {
-        title: 'Exclusive Clubhouse',
+        group: 'Amenities', title: 'Exclusive Clubhouse',
         sub: 'Recreation & Social Spaces',
         text: 'A vibrant community hub featuring multi-cuisine dining, indoor sports arenas, and private screening rooms.',
         image: HERO_IMG,
@@ -1876,22 +1623,12 @@ const ADDITIONAL_PROPERTIES = [
     specs: '5,800–7,171 sq. ft.',
     desc: 'Luxury apartments by Unity Group in Karol Bagh, New Delhi, with interiors designed in collaboration with Versace Home.',
   },
-  {
-    id: 'elan-the-emperor',
-    category: 'high-rise',
-    photos: ['Elan_emperor', 'elan_emperor1', 'elan_emperor2'],
-    title: 'Elan The Emperor',
-    subtitle: 'Elan · Sector 106, Dwarka Expressway',
-    tag: 'Under Construction',
-    specs: '4,223–10,347 sq. ft.',
-    desc: 'Luxury apartments by Elan in Sector 106, Gurugram, along Dwarka Expressway.',
-  },
 ].map(({ photos, ...property }) => {
   const images = photos.map((name) => `${import.meta.env.BASE_URL}Project/${name}.${PROJECT_PHOTO_EXTENSIONS[0]}`);
   const sections = [
     { title: 'Property Overview', sub: property.tag, text: `Luxury apartments · ${property.specs}` },
-    { title: 'Property Gallery', sub: property.title, text: property.subtitle },
-    { title: 'Gallery', sub: property.title, text: property.desc },
+    { group: 'Gallery', title: 'Property Gallery', sub: property.title, text: property.subtitle },
+    { group: 'Gallery', title: 'Gallery', sub: property.title, text: property.desc },
   ];
 
   return {
@@ -2429,11 +2166,28 @@ const HERO_HOMES_KUNDLI = {
   image: HERO_HOMES_COVER,
   sections: [
     { title: 'Hero Homes Kundli', sub: 'Residential plots · Kundli, Sonipat', text: 'Explore the plotted development at Swarnpath by Hero Earth.', image: HERO_HOMES_COVER },
-    { title: 'Outdoor amenities', sub: 'Swarnpath by Hero Earth', text: 'The project renders show landscaped open spaces and outdoor recreation areas.', image: HERO_HOMES_AMENITIES },
+    { group: 'Amenities', title: 'Outdoor amenities', sub: 'Swarnpath by Hero Earth', text: 'The project renders show landscaped open spaces and outdoor recreation areas.', image: HERO_HOMES_AMENITIES },
   ],
 };
 
-const PROJECT_CATALOG = [...PROJECTS, ...ADDITIONAL_PROPERTIES, ...DUBAI_PROPERTIES, HERO_HOMES_KUNDLI];
+function ListingCover({ property }) {
+  if (property.textCover) return <span className="pg-type-cover">{property.title}</span>
+  return <>
+    <img src={galleryPhoto(property.image)} onError={tryNextProjectPhoto} alt={property.previewLabel || ''} loading="lazy" decoding="async"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: property.isPlan ? 'contain' : 'cover', background: property.isPlan ? '#fff' : undefined }} />
+    {property.sections?.[0]?.illustration && <span className="pg-cover-credit">AI-generated illustration</span>}
+    {property.previewLabel && <span className="pg-cover-credit">{property.previewLabel}</span>}
+  </>
+}
+
+const PROJECT_CATALOG = [
+  ...PROJECTS,
+  ...ADDITIONAL_PROPERTIES.map(project => project.id === 'central-park-delphine' ? delphineDetails(project) : project),
+  residentialProject(emperor, projectEnquiryUrl),
+  ...DUBAI_PROPERTIES, HERO_HOMES_KUNDLI, waterside, imperialGardens, vrikshya, oliveGreens(WA_URL),
+  ...newResidences.map(data => residentialProject(data, projectEnquiryUrl)),
+  ...residenceCollections(projectEnquiryUrl),
+];
 
 // Budget bands use lakh as the unit, with the upper bound excluded.
 const PROPERTY_BUDGETS = [
@@ -2636,8 +2390,7 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
                       height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
                       padding: 0, overflow: 'hidden', cursor: 'pointer',
                     }}>
-                    <img src={property.image} onError={tryNextProjectPhoto} alt="" loading="lazy" decoding="async"
-                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <ListingCover property={property} />
                     <span style={{
                       position: 'absolute', inset: 'auto 0 0', background: 'linear-gradient(transparent, rgba(0,0,0,.94))',
                       display: 'block', padding: isMobile ? '56px 10px 12px' : '96px 16px 18px',
@@ -2649,7 +2402,7 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
                         {property.title}
                       </span>
                       <span style={{ display: 'block', marginTop: 4, fontSize: isMobile ? 10 : 14 }}>
-                        Lorem ipsum dolor sit amet.
+                        {property.cardLocation ?? (property === waterside ? property.subtitle : 'Lorem ipsum dolor sit amet.')}
                       </span>
                     </span>
                   </button>
@@ -2700,8 +2453,7 @@ function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories }) {
                 height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
                 padding: 0, overflow: 'hidden', cursor: 'pointer',
               }}>
-              <img src={property.image} onError={tryNextProjectPhoto} alt="" loading="lazy" decoding="async"
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+              <ListingCover property={property} />
               <span style={{ position: 'absolute', background: '#ffffff', color: '#111', borderRadius: 20, padding: '5px 9px', fontWeight: 700, top: isMobile ? 8 : 12, left: isMobile ? 8 : 12, fontSize: isMobile ? 8 : 10 }}>
                 {property.tag}
               </span>
@@ -2932,7 +2684,12 @@ export default function App() {
     navigateProjectView(true, project);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
   };
-  const goFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const goFooter = () => {
+    const scrollToFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!selectedProject) return scrollToFooter();
+    navigateProjectView(true, null, projectCategory);
+    requestAnimationFrame(scrollToFooter);
+  };
   const goAbout = () => {
     navigateProjectView(false);
     setTimeout(() => {
@@ -3166,6 +2923,8 @@ export default function App() {
       ? { left: { duration: SPLIT_DUR, ease: inOut }, x: { duration: SPLIT_DUR, ease: inOut } }
       : { top: { duration: VERT_DUR, ease: inOut }, y: { duration: VERT_DUR, ease: inOut } };
 
+  const isDetailPage = Boolean(selectedProject);
+  const siteHeaderHeight = isMobile ? MOBILE_HEADER_HEIGHT : 'clamp(76px, 10vh, 108px)';
   const aboutConnectMessage = 'Hi Property Gallery! I would like to explore your available properties. Could you please share some details and help me arrange a viewing?';
   const aboutConnectUrl = `${WA_URL}?text=${encodeURIComponent(aboutConnectMessage)}`;
   const aboutCta = showFounder ? (
@@ -3208,7 +2967,8 @@ export default function App() {
       <header
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-          height: isMobile ? MOBILE_HEADER_HEIGHT : 'clamp(76px, 10vh, 108px)',
+          height: siteHeaderHeight,
+          background: isDetailPage ? '#fff' : undefined,
           padding: '0 3.8vw',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           pointerEvents: 'none',
@@ -3230,7 +2990,7 @@ export default function App() {
             alt="Property Gallery"
             style={{
               height: isMobile ? 42 : 'clamp(52px, 4.8vw, 80px)', width: 'auto', display: 'block',
-              objectFit: 'contain', filter: projectsOpen ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo,
+              objectFit: 'contain', filter: isDetailPage ? 'brightness(0)' : projectsOpen ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo,
             }}
           />
         </motion.div>
@@ -3242,9 +3002,9 @@ export default function App() {
             position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--pg-nav-gap)',
             '--pg-nav-gap': isMobile ? '12px' : NAV_GAP,
             fontFamily: sans, fontSize: isMobile ? 13 : NAV_FONT, fontWeight: 500,
-            color: projectsOpen ? '#fff' : headerText, pointerEvents: 'auto',
+            color: isDetailPage ? '#000' : projectsOpen ? '#fff' : headerText, pointerEvents: 'auto',
             visibility: projectsOpen ? 'visible' : phoneNavVisibility,
-            background: isMobile ? 'transparent' : 'rgba(108,108,108, .22)',
+            background: isDetailPage || isMobile ? 'transparent' : 'rgba(108,108,108, .22)',
             backdropFilter: isMobile ? undefined : 'blur(8px)',
             WebkitBackdropFilter: isMobile ? undefined : 'blur(8px)',
             padding: isMobile ? 0 : '4px 5px 4px 14px',
@@ -3252,7 +3012,7 @@ export default function App() {
           }}
         >
           {isMobile ? (
-            <motion.button className="pg-nav-roll" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" style={{ ...menuBtn, background: projectsOpen ? menuBtn.background : headerMenuTint, color: projectsOpen ? menuBtn.color : headerText }}>
+            <motion.button className="pg-nav-roll" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" style={{ ...menuBtn, background: isDetailPage ? 'transparent' : projectsOpen ? menuBtn.background : headerMenuTint, color: isDetailPage ? '#000' : projectsOpen ? menuBtn.color : headerText }}>
               <RollingNavLabel>Menu</RollingNavLabel>
             </motion.button>
           ) : (
@@ -3267,7 +3027,7 @@ export default function App() {
               </button>
               <button className="pg-nav-roll" type="button"
                 onClick={goFooter}
-                style={{ background: CREAM, border: 0, font: 'inherit', color: '#000', padding: '12px 25px', lineHeight: '20px', borderRadius: 6, fontWeight: 500, cursor: 'pointer' }}
+                style={{ background: isDetailPage ? '#000' : CREAM, border: 0, font: 'inherit', color: isDetailPage ? '#fff' : '#000', padding: '12px 25px', lineHeight: '20px', borderRadius: 6, fontWeight: 500, cursor: 'pointer' }}
               >
                 <RollingNavLabel>Contact</RollingNavLabel>
               </button>
@@ -3340,40 +3100,10 @@ export default function App() {
       </AnimatePresence>
 
       {selectedProject && (
-        <div
-          style={{
-            background: BG, color: CREAM, minHeight: V(100),
-            paddingTop: isMobile ? 90 : 130, paddingBottom: 100, paddingLeft: '4vw', paddingRight: '4vw',
-          }}
-        >
-          <div style={{ maxWidth: STACK.maxWidth, margin: '0 auto' }}>
-            <button
-              onClick={backToProjects}
-              style={{
-                background: 'rgba(0,0,0,0)', border: `1px solid ${GOLD_DARK}`, color: GOLD,
-                padding: '10px 20px', borderRadius: 8, cursor: 'pointer', fontFamily: sans, fontWeight: 600,
-                marginBottom: '4vh', display: 'flex', alignItems: 'center', gap: 8,
-              }}
-            >
-              ← Back to Projects
-            </button>
-
-            <div style={{ textAlign: 'center', marginBottom: '6vh' }}>
-              <span style={{ fontFamily: sans, fontSize: 12, letterSpacing: '0.25em', textTransform: 'capitalize', color: GOLD }}>
-                {selectedProject.subtitle}
-              </span>
-              <h1 style={{ fontFamily: sans, fontWeight: 400, fontSize: isMobile ? 32 : 52, margin: '10px 0 0', color: '#fff' }}>
-                {selectedProject.title}
-              </h1>
-              <p style={{ fontFamily: sans, fontSize: 14, opacity: 0.8, maxWidth: 640, margin: '14px auto 0', lineHeight: 1.7 }}>
-                {selectedProject.desc}
-              </p>
-            </div>
-
-            <StackedCards project={selectedProject} sections={selectedProject.sections} isMobile={isMobile}
-              detailsUnlocked={propertyAccess.granted} onMoreDetails={() => setEnquiryOpen(true)} />
-          </div>
-        </div>
+        <ProjectDetail key={selectedProject.id} project={selectedProject}
+          headerHeight={siteHeaderHeight} onBack={backToProjects}
+          detailsUnlocked={propertyAccess.granted} onMoreDetails={() => setEnquiryOpen(true)}
+          enquiryUrl={projectEnquiryUrl(selectedProject.title)} />
       )}
 
       {projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects} />}
@@ -3588,14 +3318,15 @@ export default function App() {
 
       {enquiryOpen && selectedProject && (
         <PropertyEnquiry
+          projectId={selectedProject.id}
           projectTitle={selectedProject.title}
-          image={selectedProject.image || HERO_IMG}
+          image={selectedProject.textCover || selectedProject.previewLabel ? null : selectedProject.image || HERO_IMG}
           onClose={() => setEnquiryOpen(false)}
           onSaved={markPropertyAccessGranted}
           onExplore={() => setEnquiryOpen(false)}
         />
       )}
-      <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />
+      {!selectedProject && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
     </>
   );
 }

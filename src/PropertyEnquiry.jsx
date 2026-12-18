@@ -10,7 +10,7 @@ const COUNTRY_CODES = [
     maxLength: 10,
     regex: /^[6-9]\d{9}$/,
     placeholder: 'Enter 10-digit mobile number',
-    errorMsg: 'Enter a valid 10-digit Indian mobile number and confirm that we can contact you.',
+    errorMsg: 'Enter a valid 10-digit Indian mobile number.',
   },
   {
     code: '+971',
@@ -18,7 +18,7 @@ const COUNTRY_CODES = [
     maxLength: 9,
     regex: /^5\d{8}$/,
     placeholder: 'Enter 9-digit Dubai mobile number',
-    errorMsg: 'Enter a valid 9-digit Dubai (+971) mobile number and confirm that we can contact you.',
+    errorMsg: 'Enter a valid 9-digit Dubai (+971) mobile number.',
   },
 ];
 
@@ -43,7 +43,7 @@ export function usePropertyAccess() {
   return [access, () => setAccess({ granted: true })];
 }
 
-export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, projectTitle }) {
+export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, projectId, projectTitle }) {
   const dialog = useRef(null);
   const submitting = useRef(false);
   const [countryCode, setCountryCode] = useState('+91');
@@ -82,8 +82,12 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
   async function submit(event) {
     event.preventDefault();
     if (submitting.current) return;
-    if (!selectedCountry.regex.test(phone) || !consent) {
+    if (!selectedCountry.regex.test(phone)) {
       setError(selectedCountry.errorMsg);
+      return;
+    }
+    if (!consent) {
+      setError('Confirm that Property Gallery can contact you about this enquiry.');
       return;
     }
     submitting.current = true;
@@ -99,10 +103,25 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
           countryCode: selectedCountry.code,
           nationalNumber: phone,
           consent,
+          projectId,
+          projectTitle,
         }),
         signal: AbortSignal.timeout(15_000),
       });
-      const result = response.ok ? await response.json() : null;
+      if (response.status === 400) {
+        const result = await response.json();
+        const messages = {
+          invalid_phone: selectedCountry.errorMsg,
+          consent_required: 'Confirm that Property Gallery can contact you about this enquiry.',
+          invalid_project: 'Reopen the property and try submitting your enquiry again.',
+        };
+        if (Object.hasOwn(messages, result?.code)) {
+          setError(messages[result.code]);
+          return;
+        }
+      }
+      if (!response.ok) throw new Error('Enquiry was not accepted');
+      const result = await response.json();
       if (result?.granted !== true) throw new Error('Enquiry was not accepted');
       setSaved(true);
       onSaved();
@@ -117,7 +136,7 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
   return (
     <dialog ref={dialog} className="pg-enquiry" aria-labelledby="pg-enquiry-title"
       onCancel={(event) => { event.preventDefault(); if (!submitting.current) onClose(); }}>
-      <div className="pg-enquiry-image" style={{ backgroundImage: `linear-gradient(170deg, #0009, transparent 65%), url("${image}")` }}>
+      <div className="pg-enquiry-image" style={image ? { backgroundImage: `linear-gradient(170deg, #0009, transparent 65%), url("${image}")` } : { background: '#171717' }}>
         <span>Property<br />Gallery</span>
         <button className="pg-enquiry-close" type="button" aria-label="Close enquiry" onClick={onClose} disabled={busy}>×</button>
       </div>
@@ -130,7 +149,7 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
           </>
         ) : (
           <form onSubmit={submit}>
-            <p>Share your number to unlock details for {projectTitle}.</p>
+            <p>Share your number for a callback about {projectTitle}.</p>
             <label htmlFor="pg-enquiry-phone">Mobile number</label>
             <div className="pg-enquiry-phone">
               <select
