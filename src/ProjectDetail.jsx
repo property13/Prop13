@@ -1,4 +1,6 @@
 import { galleryPhoto } from './galleryImages'
+import DynamicConfigurationAccordion from './DynamicConfigurationAccordion'
+import { configurationGroups } from './configurationGroups'
 import Masterplan from './Masterplan'
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -33,7 +35,7 @@ function projectGroups(project) {
       onImageError: overview[0].onImageError, text: project.specs, facts: true,
     }])
   }
-  return Array.from(groups, ([name, items]) => ({ name, items }))
+  return configurationGroups(project, Array.from(groups, ([name, items]) => ({ name, items })))
 }
 
 function ProjectPhoto({ item, alt }) {
@@ -41,7 +43,7 @@ function ProjectPhoto({ item, alt }) {
     onError={item.onImageError} style={item.contain ? { objectFit: 'contain' } : undefined} />
 }
 
-function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails, enquiryUrl }) {
+function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails, enquiryUrl, configuration }) {
   const { name: section, items } = group
   const item = items[index]
   const { title, image, features } = item
@@ -49,11 +51,11 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
   const reduced = useReducedMotion()
   const closed = { clipPath: 'inset(0 0 99% 0)' }
   return <>
-    <AnimatePresence mode="wait" initial={!reduced}>
+    <AnimatePresence mode="wait" initial={!reduced && !configuration}>
       <motion.div className={project.isPlan ? "kw-spread kw-plan" : "kw-spread"} key={section + index}
         initial="closed" animate="open" exit="closed"
         transition={{ duration: reduced ? 0 : .22 }}>
-        <motion.div className="kw-frame" variants={{
+        <motion.div className="kw-frame" style={item.aspectRatio ? { aspectRatio: item.aspectRatio } : undefined} variants={{
           closed: { ...closed, transition: { duration: reduced ? 0 : .22 } },
           open: { clipPath: 'inset(0 0 0% 0)', transition: { duration: reduced ? 0 : .72, ease: [.2,.75,.2,1] } }
         }}>
@@ -70,11 +72,17 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
           <small>{item.sub || project.subtitle}</small>
           <h2>{title}</h2>
           {item.text && <p>{item.text}</p>}
-          {item.homes && <dl className="kw-prices">
+          {item.areaLabel && item.homes?.length > 1 ?
+            <table className="kw-variants">
+              <thead><tr><th scope="col">{item.areaLabel}</th><th scope="col">Reference price</th></tr></thead>
+              <tbody>{item.homes.map(home => <tr key={home.area}>
+                <td>{home.area}</td><td>{home.price}</td>
+              </tr>)}</tbody>
+            </table> : item.homes && <dl className="kw-prices">
             {item.homes.map(home => <div key={home.type + (home.area || '')}>
-              <dt>{home.type}</dt>
+              <dt>{configuration ? (home.area ? item.areaLabel || 'Area' : 'Price') : home.type}</dt>
               {home.area && <dd>{home.area}</dd>}
-              <dd>{home.price}</dd>
+              {home.price && <dd>{home.price}</dd>}
             </div>)}
           </dl>}
           {item.amenities && <ul className="kw-amenities">
@@ -91,7 +99,9 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
             <li key={feature} style={{animationDelay: i * 55 + 'ms'}}>{feature}</li>)}</ul>}
           {item.note && <p>{item.note}</p>}
           {item.link && <a className="kw-next" href={item.link.href} target="_blank" rel="noopener noreferrer">{item.link.label} ↗</a>}
-          {project.contact ? <div className="kw-actions">
+          {configuration ? <div className="kw-actions">
+            <a href={enquiryUrl} target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a>
+          </div> : project.contact ? <div className="kw-actions">
             {item.next && <button onClick={() => select(0, true)}>{item.next}</button>}
             <a href={project.contact.href} target="_blank" rel="noopener noreferrer">{project.contact.label}</a>
           </div> : item.next && <button className="kw-next" onClick={() => select(0, true)}>{item.next}&emsp;→</button>}
@@ -102,12 +112,12 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
           <button type="button" className="kw-lead" aria-haspopup="dialog" onClick={onMoreDetails}>
             More Details <span aria-hidden="true">↗</span>
           </button>
-          {detailsUnlocked && !project.contact &&
+          {detailsUnlocked && !project.contact && !configuration &&
             <a className="kw-next" href={enquiryUrl} target="_blank" rel="noopener noreferrer">Enquire Now ↗</a>}
         </motion.aside>
       </motion.div>
     </AnimatePresence>
-    {!project.textCover && <div className={project.isPlan ? "kw-strip kw-plan" : "kw-strip"} key={section}>
+    {!project.textCover && (!configuration || items.length > 1) && <div className={project.isPlan ? "kw-strip kw-plan" : "kw-strip"} key={section}>
       {items.map(({ label, title, image, caption, onImageError },i) =>
         <button key={i} aria-label={label || title} title={label || title}
           aria-pressed={index === i} onClick={() => select(i)}>
@@ -116,6 +126,14 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
         </button>)}
     </div>}
   </>
+}
+
+function ConfigurationGallery({ project, group, ...enquiry }) {
+  const [index, setIndex] = useState(0)
+  const url = new URL(enquiry.enquiryUrl)
+  url.searchParams.set('text', `Hi Property Gallery, I’m interested in ${group.name} at ${project.title}. Please share the available layouts, pricing and site visit options.`)
+  return <Gallery configuration project={project} group={group} index={index} select={setIndex}
+    {...enquiry} enquiryUrl={url.href} />
 }
 
 export default function ProjectDetail({ project, onBack, headerHeight, ...enquiry }) {
@@ -133,8 +151,12 @@ export default function ProjectDetail({ project, onBack, headerHeight, ...enquir
         </button>)}
       </nav>
       <h1 key={section}>{active ? section : project.title}</h1>
-      <Gallery project={project} group={groups[active]} index={index} {...enquiry}
-        select={(i,next) => setView([next ? active + 1 : active, i])} />
+      {groups[active].configurations ?
+        <DynamicConfigurationAccordion configurations={groups[active].configurations}>
+          {group => <ConfigurationGallery group={group} project={project} {...enquiry} />}
+        </DynamicConfigurationAccordion> :
+        <Gallery project={project} group={groups[active]} index={index} {...enquiry}
+          select={(i,next) => setView([next ? active + 1 : active, i])} />}
     </div>
   </main>
 }

@@ -1,0 +1,63 @@
+.config-accordion {
+  grid-area: 2 / 2 / 4 / 4;
+  min-width: 0;
+  width: 100%;
+  overflow-anchor: none;
+}
+.config-rail {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.kw .config-rail button {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 clamp(13px, 1.5vw, 28px);
+  min-height: 58px;
+  white-space: nowrap;
+  font-size: clamp(14px, 1.15vw, 19px);
+  color: #59544e;
+  box-shadow: inset -1px 0 var(--line);
+  transition: color .25s, background-color .3s;
+}
+.kw .config-rail button:last-child { box-shadow: none }
+.kw .config-rail button[aria-expanded=true] {
+  flex-grow: 1;
+  min-width: min(36%, 320px);
+  background: #f3f3f3;
+  color: var(--project-accent);
+  box-shadow: inset 0 -2px var(--project-accent);
+}
+.config-window { overflow: clip; margin-top: 2.5vh }
+.config-panel {
+  display: grid;
+  column-gap: 3vw;
+  row-gap: 2vh;
+  grid-template-columns: minmax(0, 1fr) 28.5%;
+  align-items: start;
+}
+.kw .config-panel .kw-frame { grid-area: 1 / 1; height: clamp(330px, 48svh, 42vw) }
+.kw .config-panel aside { grid-area: 1 / 2; min-width: 0; padding: 0 }
+.kw .config-panel .kw-strip { grid-area: 2 / 1; min-width: 0 }
+.kw .config-panel h2 { margin: 12px 0 16px }
+.kw .config-panel .kw-prices div { padding: 10px 0 }
+.kw .config-panel .kw-actions { margin: 16px 0 0 }
+.kw .config-panel .kw-lead { margin-top: 10px }
+@media (max-width:960px) {
+  .config-accordion { grid-area: 4 / 1 / 6 / 3 }
+  .config-panel { grid-template-columns: minmax(0,1fr) 32% }
+  .kw .config-rail button { min-height: 50px }
+}
+@media (max-width:720px) {
+  .config-panel { display: flex; flex-direction: column; gap: 18px }
+  .config-panel > *, .config-panel .kw-spread > * { width: 100% }
+  .kw .config-panel .kw-frame { height: clamp(230px, 65vw, 46svh) }
+  .kw .config-panel aside { padding-bottom: 28px }
+  .kw .config-rail button { font-size: 13px; min-height: 46px; padding: 0 12px }
+  .kw .config-rail button[aria-expanded=true] { min-width: 48% }
+}

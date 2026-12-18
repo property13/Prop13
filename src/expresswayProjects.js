@@ -77,3 +77,53 @@ export function oliveGreens(whatsapp, details = {}) {
     ],
   }
 }
+export function westerlies(enquiryUrl) {
+  const title = 'Experion The Westerlies'
+  const image = '/Project/experion-the-westerlies.jpg'
+  const visual = { image, illustration: true, aspectRatio: '3 / 2' }
+  return {
+    id: 'experion-the-westerlies', title, image, developer: 'Experion', category: 'plots',
+    subtitle: 'Dwarka Expressway, Gurugram', cardLocation: 'Dwarka Expressway, Gurugram',
+    contact: { label: 'Enquire on WhatsApp', href: enquiryUrl('residential plots at ' + title) },
+    sections: [
+      { ...visual, title: 'Residential plots', sub: 'Experion', next: 'Explore amenities',
+        text: 'The Westerlies is a premium plotted development next to the Delhi Green Reserve Zone. Landscaped spaces connect a yoga zone, an amphitheatre and a children’s play area.' },
+      { ...visual, group: 'Amenities', title, features: [
+        '100% Power Backup (T&C Apply)', 'Provision for Schools & Nursing Home', 'Yoga Zone',
+        'Amphitheatre', 'Kids’ Play Area', 'Reflexology Footpath', 'Adjacent to Delhi Green Reserve Zone',
+        'Connectivity to Delhi through a 75-Meter-Wide Road',
+      ] },
+      { ...visual, group: 'Plot Details', title: 'Residential plots', sub: title,
+        text: 'A 75-metre-wide road connects the development to Delhi. Contact Property Gallery for current plot sizes, pricing and availability or to arrange a site visit.' },
+    ],
+  }
+}
+
+export function diplomaticGreens(enquiryUrl) {
+  const title = 'Puri Diplomatic Greens'
+  const image = '/Project/puri-diplomatic-greens.jpg'
+  const visual = { image, illustration: true, contain: true, aspectRatio: '4 / 3' }
+  const note = 'Indicative pricing. Please confirm current rates and availability.'
+  return {
+    id: 'puri-diplomatic-greens', title, image, developer: 'Puri Constructions', category: 'high-rise',
+    subtitle: 'Dwarka Expressway, Gurugram', cardLocation: 'Dwarka Expressway, Gurugram',
+    price: '₹2.98–4.53 Cr + Charges', budgetPriceInLakh: 298,
+    contact: { label: 'Enquire on WhatsApp', href: enquiryUrl(title) },
+    sections: [
+      { ...visual, title: 'Luxury residences', sub: 'Puri Constructions', next: 'Explore amenities',
+        text: 'Puri Diplomatic Greens offers three- and four-bedroom apartments and five-bedroom duplexes. Residents share a clubhouse, swimming pool and landscaped gardens.' },
+      { ...visual, group: 'Amenities', title, features: [
+        'Swimming Pool', 'Gymnasium', 'Clubhouse', 'Lounge', 'Children’s Play Area',
+        'Private Gardens / Balconies', 'Terrace Garden', 'Landscaped Garden', 'Park',
+      ] },
+    ],
+    configurations: [
+      { ...visual, type: '3 BHK', text: 'Apartment', areaLabel: 'Super built-up area',
+        area: '1,700–2,215 sq. ft.', price: '₹2.98–4.53 Cr + Charges', note },
+      { ...visual, type: '4 BHK', text: 'Apartment', areaLabel: 'Super built-up area',
+        area: '2,950–4,500 sq. ft.', price: '₹5.16–9.20 Cr + Charges', note },
+      { ...visual, type: '5 BHK Duplex', areaLabel: 'Built-up area',
+        area: '8,000 sq. ft.', price: '₹16.99–17 Cr + Charges', note },
+    ],
+  }
+}

@@ -1,7 +1,7 @@
 import { galleryPhoto } from './galleryImages'
 import { residenceCollections } from './residenceCollections'
 import { emperor, newResidences, residentialProject } from './residentialProjects'
-import { delphineDetails, oliveGreens, vrikshya } from './expresswayProjects'
+import { delphineDetails, oliveGreens, vrikshya, westerlies, diplomaticGreens } from './expresswayProjects'
 import ProjectDetail from './ProjectDetail'
 import { waterside } from './waterside'
 import { imperialGardens } from './imperialGardens'
@@ -1153,6 +1153,7 @@ const PROJECTS = [
     subtitle: 'Experion Developers · Sector 88A, Gurgaon',
     price: '₹3.50 Cr Onwards',
     specs: '3, 3.5 & 4 BHK Luxury Apartments',
+    configurations: ['3 BHK', '3.5 BHK', '4 BHK'].map(type => ({ type })),
     desc: 'Premium high-rise living with world-class architecture, expansive green landscapes, and elite connectivity in Sector 88A Gurgaon.',
     image: EXP_IMG,
     tag: 'Ready To Move',
@@ -1234,6 +1235,7 @@ const PROJECTS = [
     subtitle: 'DLF Limited · Andheri West, Mumbai',
     price: '₹2.90 Cr Onwards',
     specs: '3 & 4 BHK (1,126 - 2,534 Sq. Ft.)',
+    configurations: ['3 BHK', '4 BHK'].map(type => ({ type })),
     desc: 'Sprawling luxury residences featuring exclusive clubhouses with swimming pools, gymnasiums, and 80% dedicated open green spaces.',
     image: MUM_IMG,
     tag: 'Under Construction',
@@ -1259,6 +1261,7 @@ const PROJECTS = [
     subtitle: 'Smart World · Sector 69, Gurugram',
     price: 'Price on request',
     specs: '3, 3.5 & 4.5 BHK · 2,355–3,270 sq. ft.',
+    configurations: ['3 BHK', '3.5 BHK', '4.5 BHK'].map(type => ({ type })),
     desc: 'Luxury apartments in Sector 69, Gurugram, with a clubhouse, rooftop jogging track, and infinity pool.',
     image: '/Smart_world_sky.png',
     tag: 'Under Construction',
@@ -2127,6 +2130,10 @@ const DUBAI_PROPERTIES = [
     tag: 'Under Construction',
     image: `${import.meta.env.BASE_URL}Project/Dubai-Mercedes.png`,
     specs: '1–5 bedroom residences',
+    configurations: Array.from({ length: 5 }, (_, i) => ({
+      type: (i + 1) + ' Bedroom',
+      useReferencePrice: i === 0,
+    })),
     referencePrice: 'Reference 1-bedroom price: AED 2,092,500–2,307,000',
     budgetPriceInLakh: 528,
     desc: 'Branded residences at Mercedes-Benz Places | Binghatti City in Meydan.',
@@ -2139,6 +2146,7 @@ const DUBAI_PROPERTIES = [
     tag: 'Under Construction',
     image: `${import.meta.env.BASE_URL}Project/dubai-buggati.png`,
     specs: '2 bedrooms · 4 bathrooms · 3,674 sq. ft.',
+    configurations: [{ type: '2 Bedroom', useReferencePrice: true, useProjectSpecs: true }],
     referencePrice: 'Reference 2-bedroom listing: AED 14,250,888',
     budgetPriceInLakh: 3595.5,
     desc: 'A two-bedroom residence at Bugatti Residences in Business Bay.',
@@ -2175,8 +2183,6 @@ function ListingCover({ property }) {
   return <>
     <img src={galleryPhoto(property.image)} onError={tryNextProjectPhoto} alt={property.previewLabel || ''} loading="lazy" decoding="async"
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: property.isPlan ? 'contain' : 'cover', background: property.isPlan ? '#fff' : undefined }} />
-    {property.sections?.[0]?.illustration && <span className="pg-cover-credit">AI-generated illustration</span>}
-    {property.previewLabel && <span className="pg-cover-credit">{property.previewLabel}</span>}
   </>
 }
 
@@ -2187,6 +2193,8 @@ const PROJECT_CATALOG = [
   ...DUBAI_PROPERTIES, HERO_HOMES_KUNDLI, waterside, imperialGardens, vrikshya, oliveGreens(WA_URL),
   ...newResidences.map(data => residentialProject(data, projectEnquiryUrl)),
   ...residenceCollections(projectEnquiryUrl),
+  westerlies(projectEnquiryUrl),
+  diplomaticGreens(projectEnquiryUrl),
 ];
 
 // Budget bands use lakh as the unit, with the upper bound excluded.
@@ -2965,6 +2973,7 @@ export default function App() {
         }
       `}</style>
       <header
+        key={isDetailPage ? 'project-detail' : 'site'}
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
           height: siteHeaderHeight,

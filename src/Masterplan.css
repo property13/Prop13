@@ -7,12 +7,12 @@ body:has(.plan-dialog[open]) {overflow:hidden}
 .plan-tools {display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,16px);border-top:1px solid #e4ded7;font:13px Arial;padding-bottom:env(safe-area-inset-bottom)}
 .plan-tools button {background:none;border:none;cursor:pointer;color:inherit;font:inherit;min-height:44px;padding:0 5px}
 .plan-tools button[aria-label] {font-size:21px;width:38px}
-.plan-tools button:hover,.plan-tools button:last-child {color:#b52226}
+.plan-tools button:hover,.plan-tools button:last-child {color:var(--project-accent, #505050)}
 .plan-tools output {min-width:40px;text-align:center}
 .kw .kw-plan img {object-fit:contain;background:white;animation:none}
 .kw .kw-amenities strong {display:block;font-weight:500}
 .kw .kw-amenities em {display:block;font:13px/1.4 Arial;color:#66615b}
 .kw .kw-actions {display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
-.kw .kw-actions > * {display:inline-block;border:1px solid #b52226;color:#b52226;padding:12px 16px;font-size:14px;text-decoration:none}
-.kw .kw-actions button,.kw .kw-actions a:hover {color:white;background:#b52226}
+.kw .kw-actions > * {display:inline-block;border:1px solid var(--project-accent);color:var(--project-accent);padding:12px 16px;font-size:14px;text-decoration:none}
+.kw .kw-actions button,.kw .kw-actions a:hover {color:white;background:var(--project-accent)}
 @media(max-width:720px){.kw nav:has(button:nth-child(5)) {gap:20px}}
