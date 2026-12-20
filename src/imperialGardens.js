@@ -1,4 +1,4 @@
-const image = '/Project/emaar-imperial-gardens.png'
+const image = '/properties/dwarka-expressway/emaar-imperial-gardens/emaar-imperial-gardens-cover.png'
 const location = 'Sector 102, Gurugram'
 const brochure = 'https://www.emaargurgaon.com/residential-brochures/Imperial-Gardens.pdf'
 const pool = 'M6 16V5a2 2 0 0 1 4 0m4 11V5a2 2 0 0 1 4 0M6 9h8m-8 4h8M2 17q2-2 5 0t5 0 5 0 5 0M2 21q2-2 5 0t5 0 5 0 5 0'
@@ -31,18 +31,18 @@ export const imperialGardens = {
         { label: 'Jogging Track', icon: 'M17 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 11l3-4 5 1 3 5h5M13 8l-3 6 5 3v5M10 14l-3 5H2' },
       ],
     },
-    ...[['Living Room', 'living'], ['Dining Area', 'dining'], ['Bedroom', 'bedroom']].map(([title, file]) => ({
-      group: '3 BHK', title, caption: true, image: '/imperial-gardens/' + file + '.jpg',
+    ...[['Living Room', 'living-room'], ['Dining Area', 'dining-room'], ['Bedroom', 'bedroom']].map(([title, file]) => ({
+      group: '3 BHK', title, caption: true, image: '/properties/dwarka-expressway/emaar-imperial-gardens/emaar-imperial-gardens-' + file + '.jpg',
       note: 'Sample apartment from the Imperial Gardens brochure. Furnishings may vary.',
       link: { href: brochure + '#page=18', label: 'View brochure' },
     })),
     {
-      group: '3 BHK', title: 'Kitchen', caption: true, image: '/imperial-gardens/kitchen.jpg',
+      group: '3 BHK', title: 'Kitchen', caption: true, image: '/properties/dwarka-expressway/emaar-imperial-gardens/emaar-imperial-gardens-kitchen.jpg',
       contain: true, note: 'Kitchen from a 3 BHK listing at Imperial Gardens. Fittings vary by apartment.',
       link: { href: 'https://www.squareyards.com/sale/3-bhk-flat-in-emaar-imperial-gardens-gurgaon', label: 'Square Yards' },
     },
     {
-      group: '3 BHK', title: 'Floor Plan', caption: true, image: '/imperial-gardens/plan.png',
+      group: '3 BHK', title: 'Floor Plan', caption: true, image: '/properties/dwarka-expressway/emaar-imperial-gardens/emaar-imperial-gardens-floor-plan.png',
       contain: true, note: 'Typical 3 BHK layout. See the project brochure for other layouts.',
       link: { href: brochure + '#page=16', label: 'View full plan' },
     },

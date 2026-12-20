@@ -80,9 +80,10 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
               </tr>)}</tbody>
             </table> : item.homes && <dl className="kw-prices">
             {item.homes.map(home => <div key={home.type + (home.area || '')}>
-              <dt>{configuration ? (home.area ? item.areaLabel || 'Area' : 'Price') : home.type}</dt>
+              <dt>{home.variant || (configuration ? (home.area ? item.areaLabel || 'Area' : 'Price') : home.type)}</dt>
               {home.area && <dd>{home.area}</dd>}
-              {home.price && <dd>{home.price}</dd>}
+              {home.rate && <dd>Indicative rate · {home.rate}</dd>}
+              {home.price && <dd>{home.rate && 'From '}{home.price}</dd>}
             </div>)}
           </dl>}
           {item.amenities && <ul className="kw-amenities">

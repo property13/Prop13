@@ -1,7 +1,7 @@
 const pool = 'M6 16V5a2 2 0 0 1 4 0m4 11V5a2 2 0 0 1 4 0M6 9h8m-8 4h8M2 17q2-2 5 0t5 0 5 0 5 0M2 21q2-2 5 0t5 0 5 0 5 0'
 const leaf = 'M4 20 15 9M6 18C0 4 15 7 21 3c0 12-5 19-15 15Z'
 const house = 'M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7'
-const garden = '/Project/tower-roof-pool.png'
+const garden = '/properties/dwarka-expressway/godrej-vrikshya/godrej-vrikshya-cover.png'
 const highlights = [
   { label: '800+ Trees', icon: leaf },
   { label: 'Resort-Style Living', icon: house },
@@ -35,7 +35,7 @@ const facilities = [
 ].map(([label, description, icon]) => ({ label, description, icon }))
 
 export function delphineDetails(project) {
-  const image = '/Project/delphine.png'
+  const image = '/properties/dwarka-expressway/central-park-delphine/central-park-delphine-cover.png'
   const location = 'Sector 104, Gurugram'
   return {
     ...project, image, developer: 'Central Park', cardLocation: location, customSections: true,
@@ -56,7 +56,7 @@ export function delphineDetails(project) {
 
 const plotFields = ['Plot Sizes', 'Plot Dimensions', 'Facing Options', 'Plot Availability', 'Pricing', 'Payment Plan']
 export function oliveGreens(whatsapp, details = {}) {
-  const image = '/Project/plot.png'
+  const image = '/properties/dwarka-expressway/m2k-olive-greens/m2k-olive-greens-masterplan.png'
   const message = 'Hi, I am interested in M2K Olive Greens and would like to know more about plot availability, sizes and pricing.'
   const features = plotFields.filter(key => details[key] != null && details[key] !== '').map(key => key + ' · ' + details[key])
   const plan = { image, contain: true }
@@ -79,7 +79,7 @@ export function oliveGreens(whatsapp, details = {}) {
 }
 export function westerlies(enquiryUrl) {
   const title = 'Experion The Westerlies'
-  const image = '/Project/experion-the-westerlies.jpg'
+  const image = '/properties/dwarka-expressway/experion-the-westerlies/experion-the-westerlies-cover.jpg'
   const visual = { image, illustration: true, aspectRatio: '3 / 2' }
   return {
     id: 'experion-the-westerlies', title, image, developer: 'Experion', category: 'plots',
@@ -101,7 +101,7 @@ export function westerlies(enquiryUrl) {
 
 export function diplomaticGreens(enquiryUrl) {
   const title = 'Puri Diplomatic Greens'
-  const image = '/Project/puri-diplomatic-greens.jpg'
+  const image = '/properties/dwarka-expressway/puri-diplomatic-greens/puri-diplomatic-greens-cover.jpg'
   const visual = { image, illustration: true, contain: true, aspectRatio: '4 / 3' }
   const note = 'Indicative pricing. Please confirm current rates and availability.'
   return {

@@ -1,6 +1,7 @@
 import { galleryPhoto } from './galleryImages'
 import { residenceCollections } from './residenceCollections'
-import { emperor, newResidences, residentialProject } from './residentialProjects'
+import { golfReady, golfProject } from './golfCourseExtension'
+import { emerelleDetails, emperor, newResidences, residentialProject } from './residentialProjects'
 import { delphineDetails, oliveGreens, vrikshya, westerlies, diplomaticGreens } from './expresswayProjects'
 import ProjectDetail from './ProjectDetail'
 import { waterside } from './waterside'
@@ -26,13 +27,13 @@ const SHOWCASE_HOLD_VH = 75;
 const SOCIAL_SCROLL_VH = 110;
 
 /* ================= 1. CONSTANTS ================= */
-const HERO_IMG = '/pic1.png';
+const HERO_IMG = '/properties/shared/shared-living-room/shared-living-room-hero.png';
 const HERO_VIDEO = '/Website-Landscape.mp4';
 const LOGO = '/logo.png';
-const EXP_IMG = '/Signature.png';
-const ALI_IMG = '/Alibaug.png';
-const DEL_IMG = '/Delhi.png';
-const MUM_IMG = '/Mumbai.png';
+const EXP_IMG = '/properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-legacy-cover.png';
+const ALI_IMG = '/properties/alibaug/alibaug-estates/alibaug-estates-cover.png';
+const DEL_IMG = '/properties/delhi/delhi-skyline/delhi-skyline-cover.png';
+const MUM_IMG = '/properties/mumbai/dlf-luxury-apartments/dlf-luxury-apartments-cover.png';
 
 const USE_EXTRA_HERO_FILES = false;
 const HERO_POSTER = USE_EXTRA_HERO_FILES ? '/hero-poster.jpg' : HERO_IMG;
@@ -1162,13 +1163,13 @@ const PROJECTS = [
         title: 'Experion Emerelle Reserve',
         sub: 'Sector 88A Gurgaon · Luxury Living',
         text: 'Experience unmatched sophistication with expansive green views, ultra-modern amenities, and bespoke architectural mastery designed for elite lifestyles.',
-        image: '/Experion2.jpg',
+        image: '/properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-entrance.jpg',
       },
       {
         group: 'Architecture', title: 'Grand Architecture',
         sub: 'Iconic Towers & Facade',
         text: 'Striking geometric design and high-rise structural brilliance that commands the Sector 88A skyline with effortless elegance.',
-        image: '/Experion1.jpg',
+        image: '/properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-playroom.jpg',
       },
       {
         group: 'Amenities', title: 'World-Class Amenities',
@@ -1263,14 +1264,14 @@ const PROJECTS = [
     specs: '3, 3.5 & 4.5 BHK · 2,355–3,270 sq. ft.',
     configurations: ['3 BHK', '3.5 BHK', '4.5 BHK'].map(type => ({ type })),
     desc: 'Luxury apartments in Sector 69, Gurugram, with a clubhouse, rooftop jogging track, and infinity pool.',
-    image: '/Smart_world_sky.png',
+    image: '/properties/gurugram-sector-69/smart-world-sky-arc/smart-world-sky-arc-cover.png',
     tag: 'Under Construction',
     sections: [
       {
         title: 'Smart World Sky Arc',
         sub: 'Sector 69, Gurugram · Luxury Apartments',
         text: 'Explore 3, 3.5 and 4.5 BHK residences near Golf Course Extension Road.',
-        image: '/Smart_world_sky.png',
+        image: '/properties/gurugram-sector-69/smart-world-sky-arc/smart-world-sky-arc-cover.png',
       },
     ],
   },
@@ -1599,7 +1600,8 @@ const ADDITIONAL_PROPERTIES = [
   {
     id: 'central-park-delphine',
     category: 'high-rise',
-    photos: ['centralpark', 'centralpark1', 'centralpark2'],
+    photos: ['courtyard', 'bedroom', 'living-room'],
+    photoLocation: 'dwarka-expressway',
     title: 'Central Park Delphine',
     subtitle: 'Central Park · Sector 104, Dwarka Expressway',
     tag: 'Ready To Move',
@@ -1609,7 +1611,8 @@ const ADDITIONAL_PROPERTIES = [
   {
     id: 'dlf-the-camellias',
     category: 'high-rise',
-    photos: ['Dlfcamellias', 'Dlfcamellias1', 'Dlfcamellias2'],
+    photos: ['cover', 'lobby', 'aerial'],
+    photoLocation: 'golf-course-road',
     title: 'DLF The Camellias',
     subtitle: 'DLF · Golf Course Road, Gurugram',
     tag: 'Ready To Move',
@@ -1619,15 +1622,16 @@ const ADDITIONAL_PROPERTIES = [
   {
     id: 'unity-the-amaryllis-versace',
     category: 'high-rise',
-    photos: ['Amaryllis_versace', 'Amaryllis_versace1', 'Amaryllis_versace2'],
+    photos: ['cover', 'terrace', 'exterior-01'],
+    photoLocation: 'delhi',
     title: 'Unity The Amaryllis Versace',
     subtitle: 'Unity Group · Karol Bagh, New Delhi',
     tag: 'Ready To Move',
     specs: '5,800–7,171 sq. ft.',
     desc: 'Luxury apartments by Unity Group in Karol Bagh, New Delhi, with interiors designed in collaboration with Versace Home.',
   },
-].map(({ photos, ...property }) => {
-  const images = photos.map((name) => `${import.meta.env.BASE_URL}Project/${name}.${PROJECT_PHOTO_EXTENSIONS[0]}`);
+].map(({ photos, photoLocation, ...property }) => {
+  const images = photos.map((name) => `${import.meta.env.BASE_URL}properties/${photoLocation}/${property.id}/${property.id}-${name}.png`);
   const sections = [
     { title: 'Property Overview', sub: property.tag, text: `Luxury apartments · ${property.specs}` },
     { group: 'Gallery', title: 'Property Gallery', sub: property.title, text: property.subtitle },
@@ -1661,15 +1665,15 @@ function FeaturedProjects({ isMobile, onSelectCategory, style }) {
 }
 
 const SHOWCASE_IMAGE_NAMES = {
-  experion: 'Experionn',
-  alibaug: 'Aalibuagg',
-  delhi: 'Delhi',
-  dlf: 'DLff',
+  experion: 'properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-showcase',
+  alibaug: 'properties/alibaug/alibaug-estates/alibaug-estates-showcase',
+  delhi: 'properties/delhi/delhi-skyline/delhi-skyline-showcase',
+  dlf: 'properties/mumbai/dlf-luxury-apartments/dlf-luxury-apartments-showcase',
 };
 
 const SHOWCASE_PROJECTS = PROJECTS.slice(0, 4).map((project) => ({
   ...project,
-  showcaseImage: `${import.meta.env.BASE_URL}showcase/${SHOWCASE_IMAGE_NAMES[project.id]}.${PROJECT_PHOTO_EXTENSIONS[0]}`,
+  showcaseImage: `${import.meta.env.BASE_URL}${SHOWCASE_IMAGE_NAMES[project.id]}.${PROJECT_PHOTO_EXTENSIONS[0]}`,
 }));
 
 function tryNextShowcasePhoto(event) {
@@ -2115,10 +2119,10 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
 const PROJECT_CATEGORIES = [
   { id: 'builder-floor', title: 'Builder Floor', image: SHOWCASE_PROJECTS[0].showcaseImage, fallback: EXP_IMG },
   { id: 'high-rise', title: 'High Rise', image: MUM_IMG },
-  { id: 'plots', title: 'Plots', image: `${import.meta.env.BASE_URL}featured/Plots.jpg` },
+  { id: 'plots', title: 'Plots', image: `${import.meta.env.BASE_URL}properties/shared/segments/plots-cover.jpg` },
   { id: 'villas', title: 'Villas', image: SHOWCASE_PROJECTS[1].showcaseImage, fallback: ALI_IMG },
-  { id: 'farm-house', title: 'Farm House', image: `${import.meta.env.BASE_URL}featured/farm-house.jpg` },
-  { id: 'commercial', title: 'Commercial', image: `${import.meta.env.BASE_URL}featured/commercial.jpg` },
+  { id: 'farm-house', title: 'Farm House', image: `${import.meta.env.BASE_URL}properties/shared/segments/farm-house-cover.jpg` },
+  { id: 'commercial', title: 'Commercial', image: `${import.meta.env.BASE_URL}properties/shared/segments/commercial-cover.jpg` },
 ];
 
 const DUBAI_PROPERTIES = [
@@ -2128,7 +2132,7 @@ const DUBAI_PROPERTIES = [
     title: 'Vision Iconic at Mercedes-Benz Places',
     subtitle: 'Binghatti · Meydan, Dubai',
     tag: 'Under Construction',
-    image: `${import.meta.env.BASE_URL}Project/Dubai-Mercedes.png`,
+    image: `${import.meta.env.BASE_URL}properties/dubai/mercedes-benz-places/mercedes-benz-places-cover.png`,
     specs: '1–5 bedroom residences',
     configurations: Array.from({ length: 5 }, (_, i) => ({
       type: (i + 1) + ' Bedroom',
@@ -2144,7 +2148,7 @@ const DUBAI_PROPERTIES = [
     title: 'Bugatti Residences by Binghatti',
     subtitle: 'Business Bay, Dubai',
     tag: 'Under Construction',
-    image: `${import.meta.env.BASE_URL}Project/dubai-buggati.png`,
+    image: `${import.meta.env.BASE_URL}properties/dubai/bugatti-residences/bugatti-residences-cover.png`,
     specs: '2 bedrooms · 4 bathrooms · 3,674 sq. ft.',
     configurations: [{ type: '2 Bedroom', useReferencePrice: true, useProjectSpecs: true }],
     referencePrice: 'Reference 2-bedroom listing: AED 14,250,888',
@@ -2161,8 +2165,8 @@ const DUBAI_PROPERTIES = [
   }],
 }));
 
-const HERO_HOMES_COVER = import.meta.env.BASE_URL + 'Project/Hero-homes.jpg';
-const HERO_HOMES_AMENITIES = import.meta.env.BASE_URL + 'Project/hero-homes1.jpg';
+const HERO_HOMES_COVER = import.meta.env.BASE_URL + 'properties/kundli/hero-homes-kundli/hero-homes-kundli-cover.jpg';
+const HERO_HOMES_AMENITIES = import.meta.env.BASE_URL + 'properties/kundli/hero-homes-kundli/hero-homes-kundli-amenities.jpg';
 const HERO_HOMES_KUNDLI = {
   id: 'hero-homes-kundli',
   category: 'plots',
@@ -2178,16 +2182,19 @@ const HERO_HOMES_KUNDLI = {
   ],
 };
 
-function ListingCover({ property }) {
+const cardPreviews = import.meta.glob('./properties/**/*-preview.webp', { eager: true, import: 'default' });
+
+function ListingCover({ property, preview = false }) {
   if (property.textCover) return <span className="pg-type-cover">{property.title}</span>
+  const thumbnail = preview && cardPreviews['.' + property.image?.replace(/\.webp$/, '-preview.webp')];
   return <>
-    <img src={galleryPhoto(property.image)} onError={tryNextProjectPhoto} alt={property.previewLabel || ''} loading="lazy" decoding="async"
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: property.isPlan ? 'contain' : 'cover', background: property.isPlan ? '#fff' : undefined }} />
+    <img src={thumbnail || galleryPhoto(property.image)} onError={tryNextProjectPhoto} alt={property.previewLabel || ''} loading="lazy" decoding="async"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectPosition: property.cardPosition, objectFit: property.isPlan ? 'contain' : 'cover', background: property.isPlan ? '#fff' : undefined }} />
   </>
 }
 
 const PROJECT_CATALOG = [
-  ...PROJECTS,
+  ...PROJECTS.map(project => project.id === 'experion' ? emerelleDetails(project, projectEnquiryUrl) : project),
   ...ADDITIONAL_PROPERTIES.map(project => project.id === 'central-park-delphine' ? delphineDetails(project) : project),
   residentialProject(emperor, projectEnquiryUrl),
   ...DUBAI_PROPERTIES, HERO_HOMES_KUNDLI, waterside, imperialGardens, vrikshya, oliveGreens(WA_URL),
@@ -2195,6 +2202,7 @@ const PROJECT_CATALOG = [
   ...residenceCollections(projectEnquiryUrl),
   westerlies(projectEnquiryUrl),
   diplomaticGreens(projectEnquiryUrl),
+  ...golfReady.map(data => golfProject(data, projectEnquiryUrl)),
 ];
 
 // Budget bands use lakh as the unit, with the upper bound excluded.
@@ -2213,7 +2221,7 @@ function propertyPriceInLakh(price) {
   return match[2].toLowerCase() === 'cr' ? amount * 100 : amount;
 }
 
-function MorePropertiesRow({ columns, gap, reducedMotion, children }) {
+function MorePropertiesRow({ columns, reducedMotion, children }) {
   const rowRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: rowRef,
@@ -2223,12 +2231,83 @@ function MorePropertiesRow({ columns, gap, reducedMotion, children }) {
   const stagger = useSpring(staggerRaw, { stiffness: 120, damping: 25, mass: 0.4 });
 
   return (
-    <motion.div ref={rowRef} style={{
-      display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap,
+    <motion.div ref={rowRef} className="pg-more-row" style={{
+      display: 'grid', gridTemplateColumns: 'repeat(' + columns + ', minmax(0, 1fr))', gap: 'inherit',
       '--pg-more-stagger': reducedMotion ? 0 : stagger,
     }}>
       {children}
     </motion.div>
+  );
+}
+
+const dwarkaGroups = [
+  { id: 'more', title: 'More Properties', ids: [
+    'krisumi-waterside-residences', 'emaar-imperial-gardens', 'godrej-vrikshya', 'central-park-delphine',
+    'm2k-olive-greens', 'hero-homes-the-palatial', 'sobha-altus', 'elan-the-emperor', 'godrej-meridien',
+    'sobha-international-city', 'puri-diplomatic-residences', 'smartworld-one-dxp', 'm3m-crown', 'm3m-capital',
+    'hero-homes-104', // Possession varies by tower.
+  ] },
+  { id: 'ready', title: 'Existing Ready-to-Move Projects', ids: [
+    'krisumi-waterfall-residences', 'emaar-gurgaon-greens', 'conscient-heritage-max', 'godrej-summit',
+    'ats-triumph', 'puri-emerald-bay', 'sobha-city', 'experion-the-heartsong',
+    'experion-the-westerlies', 'puri-diplomatic-greens',
+  ] },
+  { id: 'launched', title: 'Already Launched / Under-Construction Projects', ids: [
+    'max-estate-360', 'max-estate-361',
+    'krisumi-forest-reserve', 'mvn-aero-one', 'adani-the-marq', 'aipl-riviera', 'elan-the-presidential',
+    'sobha-strada', 'm3m-residences-elie-saab', 'emaar-urban-ascent', 'experion-windchants-nova',
+    'm3m-mansion', 'm3m-st-andrews',
+  ] },
+  { id: 'upcoming', title: 'Latest & Upcoming Projects (2026–2027)', ids: [] },
+];
+const launchOrder = ['lt-sector-86', 'experion'];
+// Inventory labels apply only to this grid. Keep the original catalogue objects for navigation.
+const listingNames = {
+  'lt-sector-86': 'L&T Realty Aravista',
+  'aipl-riviera': 'AIPL Riviera at Lake City',
+};
+
+function PropertyGrid({ properties, isMobile, reducedMotion, onOpen }) {
+  return (
+    <div style={{ display: 'grid', gap: isMobile ? 12 : 20 }}>
+      {Array.from({ length: Math.ceil(properties.length / (isMobile ? 2 : 4)) }, (_, index) => {
+        const columns = isMobile ? 2 : 4;
+        const row = properties.slice(index * columns, (index + 1) * columns);
+        return (
+          <MorePropertiesRow key={row[0].id} columns={columns} reducedMotion={reducedMotion}>
+            {row.map((property, column) => (
+            <button key={property.id} type="button" className="pg-more-property-card" onClick={(event) => {
+              const cover = event.currentTarget.querySelector('img');
+              onOpen(property, cover?.naturalWidth ? cover.getAttribute('src') : null);
+            }}
+              aria-label={`View details for ${(listingNames[property.id] ?? property.title)}`}
+              style={{
+                '--pg-column': column, position: 'relative', display: 'block', textAlign: 'left', color: CREAM,
+                background: '#141414', border: '1px solid rgba(192,192,192,.23)', borderRadius: 12,
+                height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
+                padding: 0, overflow: 'hidden', cursor: 'pointer',
+              }}>
+              <ListingCover property={property} preview />
+              <span style={{
+                position: 'absolute', inset: 'auto 0 0', background: 'linear-gradient(transparent, rgba(0,0,0,.94))',
+                display: 'block', padding: isMobile ? '56px 10px 12px' : '96px 16px 18px',
+              }}>
+                <span style={{
+                  display: 'block', fontWeight: 700, fontSize: isMobile ? 17 : 'clamp(20px, 2.25vw, 32px)',
+                  lineHeight: 1.1, overflowWrap: 'anywhere',
+                }}>
+                  {(listingNames[property.id] ?? property.title)}
+                </span>
+                <span style={{ display: 'block', marginTop: 4, fontSize: isMobile ? 10 : 14 }}>
+                  {property.cardLocation ?? (property === waterside ? property.subtitle : 'Lorem ipsum dolor sit amet.')}
+                </span>
+              </span>
+            </button>
+            ))}
+          </MorePropertiesRow>
+        );
+      })}
+    </div>
   );
 }
 
@@ -2244,6 +2323,10 @@ function AllProjectsView({ isMobile, onOpen }) {
   const [budget, setBudget] = useState('');
   const selectedBudget = PROPERTY_BUDGETS.find(({ label }) => label === budget);
   const activeFilterCount = [propertyType, status, location, budget].filter(Boolean).length;
+  const listingSection = { scrollMarginTop: 96, maxWidth: 1760, margin: '64px auto 0', padding: isMobile ? '0 4vw' : '0 2vw' };
+  const sectionHeading = { fontFamily: sans, fontSize: isMobile ? 'clamp(23px, 6.4vw, 30px)' : 42, fontWeight: 400, margin: 0 };
+  const locationHeading = { ...sectionHeading, fontSize: isMobile ? 18 : 28, marginBottom: isMobile ? 12 : 20 };
+  const gridProps = { isMobile, reducedMotion, onOpen };
   const statuses = [...new Set(PROJECT_CATALOG.map(({ tag }) => tag).filter(Boolean))];
   const properties = PROJECT_CATALOG.filter((property) => {
     const price = property.budgetPriceInLakh ?? propertyPriceInLakh(property.price);
@@ -2259,6 +2342,21 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
       && (!status || property.tag === status)
       && (!selectedBudget || (price >= selectedBudget.min && price < selectedBudget.max));
   });
+  const byId = new Map(properties.map(property => [property.id, property]));
+  function takeProjects(ids) {
+    return ids.flatMap(id => {
+      const project = byId.get(id);
+      if (!project) return [];
+      byId.delete(id);
+      return [project];
+    });
+  }
+  const launches = takeProjects(launchOrder);
+  const dwarka = dwarkaGroups.map(({ id, title, ids }) => ({
+    id, title, projects: takeProjects(ids),
+  })).filter(group => group.projects.length);
+  const golf = takeProjects(golfReady.map(project => project.id));
+  const other = [...byId.values()];
   return (
     <main style={{
       position: 'relative', zIndex: 10, background: BG, color: CREAM,
@@ -2316,13 +2414,9 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
         />
       </div>
 
-      <section ref={listingsRef} aria-labelledby="properties-heading" style={{
-        scrollMarginTop: 96, maxWidth: 1760, margin: '64px auto 0', padding: isMobile ? '0 4vw' : '0 2vw',
-      }}>
+      <section ref={listingsRef} aria-labelledby="properties-heading" style={listingSection}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 24 }}>
-          <h2 id="properties-heading" style={{
-            fontFamily: sans, fontSize: isMobile ? 'clamp(23px, 6.4vw, 30px)' : 42, fontWeight: 400, margin: 0,
-          }}>
+          <h2 id="properties-heading" style={sectionHeading}>
             More Properties
           </h2>
           <div style={{ marginLeft: 'auto', display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, maxWidth: '100%' }}>
@@ -2379,48 +2473,33 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
           </div>
         </div>
         {properties.length === 0 && <p role="status">No properties match these filters.</p>}
-        {properties.length > 0 && (
-          <div style={{ display: 'grid', gap: isMobile ? 12 : 20 }}>
-            {Array.from({ length: Math.ceil(properties.length / (isMobile ? 2 : 4)) }, (_, index) => {
-              const columns = isMobile ? 2 : 4;
-              const row = properties.slice(index * columns, (index + 1) * columns);
-              return (
-                <MorePropertiesRow key={row[0].id} columns={columns} gap={isMobile ? 12 : 20} reducedMotion={reducedMotion}>
-                  {row.map((property, column) => (
-                  <button key={property.id} type="button" className="pg-more-property-card" onClick={(event) => {
-                    const cover = event.currentTarget.querySelector('img');
-                    onOpen(property, cover?.naturalWidth ? cover.getAttribute('src') : null);
-                  }}
-                    aria-label={`View details for ${property.title}`}
-                    style={{
-                      '--pg-column': column, position: 'relative', display: 'block', textAlign: 'left', color: CREAM,
-                      background: '#141414', border: '1px solid rgba(192,192,192,.23)', borderRadius: 12,
-                      height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
-                      padding: 0, overflow: 'hidden', cursor: 'pointer',
-                    }}>
-                    <ListingCover property={property} />
-                    <span style={{
-                      position: 'absolute', inset: 'auto 0 0', background: 'linear-gradient(transparent, rgba(0,0,0,.94))',
-                      display: 'block', padding: isMobile ? '56px 10px 12px' : '96px 16px 18px',
-                    }}>
-                      <span style={{
-                        display: 'block', fontWeight: 700, fontSize: isMobile ? 17 : 'clamp(20px, 2.25vw, 32px)',
-                        lineHeight: 1.1, overflowWrap: 'anywhere',
-                      }}>
-                        {property.title}
-                      </span>
-                      <span style={{ display: 'block', marginTop: 4, fontSize: isMobile ? 10 : 14 }}>
-                        {property.cardLocation ?? (property === waterside ? property.subtitle : 'Lorem ipsum dolor sit amet.')}
-                      </span>
-                    </span>
-                  </button>
-                  ))}
-                </MorePropertiesRow>
-              );
-            })}
-          </div>
-        )}
+        {other.length > 0 && <PropertyGrid properties={other} {...gridProps} />}
       </section>
+      {dwarka.length > 0 && (
+        <section aria-labelledby="dwarka-heading" style={listingSection}>
+          <h2 id="dwarka-heading" style={{ ...sectionHeading, marginBottom: 24 }}>Dwarka Expressway</h2>
+          {dwarka.map(({ id, title, projects }, index) => id === 'more' ? (
+            <PropertyGrid key={id} properties={projects} {...gridProps} />
+          ) : (
+            <section key={id} aria-labelledby={id + '-heading'} style={{ marginTop: index ? 48 : 0 }}>
+              <h3 id={id + '-heading'} style={locationHeading}>{title}</h3>
+              <PropertyGrid properties={projects} {...gridProps} />
+            </section>
+          ))}
+        </section>
+      )}
+      {golf.length > 0 && (
+        <section aria-labelledby="golf-heading" style={{ ...listingSection, marginTop: 0, display: 'flow-root' }}>
+          <h2 id="golf-heading" style={{ ...sectionHeading, marginTop: 30, marginBottom: 24 }}>Golf Course Extension Road</h2>
+          <PropertyGrid properties={golf} {...gridProps} />
+        </section>
+      )}
+      {launches.length > 0 && (
+        <section aria-labelledby="launches-heading" style={listingSection}>
+          <h2 id="launches-heading" style={{ ...sectionHeading, marginBottom: 24 }}>New Launches</h2>
+          <PropertyGrid properties={launches} {...gridProps} />
+        </section>
+      )}
     </main>
   );
 }
