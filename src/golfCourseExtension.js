@@ -1,4 +1,5 @@
 import { residentialProject } from './residentialProjects'
+import { golfEvidence, researchedGolfProjects } from './golfInventory'
 
 const carpet = 'Carpet area'
 const superArea = 'Super built-up area'
@@ -49,10 +50,13 @@ export const golfReady = [
   },
   {
     id: 'anant-raj-the-estate-floors', title: 'Anant Raj The Estate Floors', sector: '63A', developer: 'Anant Raj',
-    category: 'builder-floor', heading: 'Four-bedroom residences', areaLabel: carpet, budgetPriceInLakh: 853,
-    overview: 'These four-bedroom homes have access to a clubhouse, mini theatre, park and jogging track.',
+    category: 'builder-floor', heading: 'Independent floors',
+    overview: 'Anant Raj The Estate Floors offers independent three- and four-bedroom homes within Anant Raj Estate.',
     amenities: [...common, 'Mini Theatre', play, 'Park', 'Banquet Hall', 'Amphitheatre', 'Jogging Track'],
-    homes: [home('4 BHK', '2,042–2,586', '8.53–12.43', 'Apartment · Carpet area')],
+    homes: [
+      { type: '3 BHK', price: 'Price on Request' },
+      { type: '4 BHK', price: 'Price on Request' },
+    ],
   },
   {
     id: 'emaar-emerald-estate', title: 'Emaar Emerald Estate', developer: 'Emaar', sector: 65,
@@ -70,6 +74,19 @@ export const golfReady = [
       home('3 BHK', '2,882–3,843', '7.21–9.61'),
       home('4 BHK', '4,096–6,171', '10.24–15.43'),
       home('5 BHK', '5,760', '14.40'),
+    ],
+  },
+  {
+    id: 'm3m-65th-avenue', title: 'M3M 65th Avenue', developer: 'M3M', sector: 65,
+    category: 'commercial', heading: 'Commercial retail spaces', areaLabel: 'Listed shop size', tag: null, illustration: true,
+    overview: 'M3M 65th Avenue is a commercial retail destination in Sector 65, Gurugram, with shops, boulevard cafés and a central plaza.',
+    amenities: [play, 'Amphitheatre', 'Jogging Track', 'Basketball Court', 'Yoga & Meditation Area', 'Cricket Pitch', 'Restaurant', 'Cafeteria', 'Food Court'],
+    homes: [
+      { type: 'Lower Ground', area: '221–2,000 sq. ft.', rate: '₹38,500 per sq. ft. (basic)' },
+      { type: 'Upper Ground', area: '179–2,000 sq. ft.', rate: '₹30,250 per sq. ft. (basic)' },
+      { type: 'Ground Floor', area: '1,500–2,500 sq. ft.', rate: '₹44,000 per sq. ft. (basic)' },
+      { type: 'First Floor', area: '800–2,000 sq. ft.', rate: '₹22,000 per sq. ft. (basic)' },
+      { type: 'Second Floor', area: '1,585–2,000 sq. ft.', rate: '₹18,000 per sq. ft. (basic)' },
     ],
   },
   {
@@ -117,7 +134,7 @@ export const golfReady = [
     ],
   },
   {
-    id: 'm3m-altitude', title: 'M3M Altitude', developer: 'M3M', sector: 65,
+    id: 'm3m-altitude', title: 'M3M Altitude', developer: 'M3M', sector: 65, showListingStatus: true,
     areaLabel: superArea, budgetPriceInLakh: 1146,
     overview: 'M3M Altitude presents expansive four-bedroom residences with resort-style water, wellness and recreation amenities.',
     amenities: ['Swimming Pool', 'Gymnasium', 'Lounge', 'Park', 'Natural Pond', 'Banquet Hall', 'Amphitheatre', 'Jogging Track', 'Skating Rink'],
@@ -135,14 +152,15 @@ export const golfReady = [
   },
   {
     id: 'm3m-golf-estate-skysuites', title: 'M3M Golf Estate SkySuites', developer: 'M3M', sector: 65,
-    areaLabel: 'Listed area', budgetPriceInLakh: 249,
+    areaLabel: 'Developer-listed size',
     overview: 'M3M Golf Estate SkySuites pairs elevated residences with a golf course, indoor and outdoor pools, wellness and private dining services.',
     amenities: ['9-Hole Executive Golf Course', 'Temperature-Controlled Indoor Swimming Pool', 'All-Weather Outdoor Swimming Pool', 'Rooftop Jogging Track', 'Air-Conditioned Indoor Cricket Pitch', 'Air-Conditioned Tennis & Badminton Courts', 'Spa & Wellness Centre', 'Private Mini Theatre', 'Multi-Cuisine Fine Dining Restaurant & M-Café', 'On-Demand Chef, Butler & Bartender Services'],
-    homes: [home('2 & 3 BHK', '1,261–2,054', '2.49–4.5', 'Apartments · Listed area')],
+    homes: [{ type: 'SkySuite', area: '9,000–15,000 sq. ft.', price: 'Price on Request' }],
   },
   {
     id: 'smartworld-orchard', title: 'Smartworld Orchard', developer: 'Smartworld', sector: 61,
-    areaLabel: superArea, budgetPriceInLakh: 176,
+    areaLabel: superArea, budgetPriceInLakh: 176, textCover: true,
+    listingReferenceLabel: 'Orchard Street · Reference only',
     overview: 'Smartworld Orchard offers two- and three-bedroom apartments with a clubhouse, swimming pool and generous family recreation spaces.',
     amenities: ['Swimming Pool', 'Gymnasium', 'Club House', 'Mini Theatre', 'Lounge', play, 'Banquet Hall', 'Gazebo', 'Amphitheatre'],
     homes: [
@@ -294,6 +312,72 @@ export const golfReady = [
     ],
   },
   {
+    id: 'oberoi-three-sixty-north', title: 'Oberoi Three Sixty North', developer: 'Oberoi Realty', sector: 58,
+    areaLabel: superArea, budgetPriceInLakh: 1960, tag: null,
+    overview: 'Three Sixty North is a residential development with a clubhouse, landscaped gardens and outdoor sports facilities.',
+    amenities: ['Swimming Pool', 'Clubhouse', play, 'Landscaped Garden', 'Jogging Track', 'Basketball Court', 'Shopping Centre', 'Lawn Tennis Court', 'Cafeteria'],
+    homes: [
+      home('4 BHK', '5,600', '19.60'),
+      home('5 BHK', '8,500', '29.75'),
+    ],
+  },
+  {
+    id: 'm3m-brabus', title: 'BRABUS Residences by M3M', developer: 'M3M', sector: 58,
+    heading: 'Branded residences', areaLabel: 'Super area', budgetPriceInLakh: 2000, tag: null, illustration: true,
+    overview: 'BRABUS Residences by M3M is a branded residential development in Sector 58, Gurugram, with four- and five-bedroom residences.',
+    amenities: ['BRABUS Eden Club', 'Private Lounges & Boardrooms', 'Temperature-Controlled Pool', 'Children’s Splash Area', 'Spa & Massage Rooms', 'Concierge & Butler Service', 'Fine Dining', 'Landscaped Groves & Walking Trails', 'Yoga & Sports Areas', 'Gymnasium'],
+    homes: [
+      { type: '4 BHK Elite', area: '5,000 sq. ft.', price: 'From ₹20 Cr*' },
+      { type: '5 BHK Elite', area: '6,000 sq. ft.', price: 'From ₹24 Cr*' },
+      { type: '5 BHK Large Elite', area: '7,000 sq. ft.', price: 'From ₹28 Cr*' },
+    ],
+  },
+  {
+    id: 'max-estates-the-bungalows', title: 'Max Estates The Bungalows', developer: 'Max Estates', sector: 59,
+    heading: 'Four-bedroom residences', areaLabel: superArea, budgetPriceInLakh: 1462, tag: null,
+    overview: 'The Bungalows features four-bedroom residences arranged around landscaped gardens and shared wellness and recreation spaces.',
+    amenities: [...common, play, 'Private Gardens / Balconies', 'Landscaped Garden', 'Banquet Hall', 'Jogging Track', 'Cycling Track'],
+    homes: [home('4 BHK', '5,041', '14.62')],
+  },
+  {
+    id: 'godrej-verano', title: 'Godrej Verano', developer: 'Godrej Properties', sector: '60 and 63A',
+    areaLabel: 'Indicative size', budgetPriceInLakh: 480, tag: null,
+    overview: 'Godrej Verano offers three- to five-bedroom residences with clubhouse, pool and outdoor recreation facilities.',
+    amenities: ['50,000 sq. ft. Clubhouse', 'Olympic Lap Pool', 'Kids’ Splash Lagoon', 'Tennis & Squash Courts', 'Gymnasium', 'Aroma Botanical Park', 'Multipurpose Hall', 'Outdoor Amphitheatre'],
+    homes: [
+      { type: '3 BHK', area: '2,150 sq. ft.', price: 'From ₹4.80 Cr + Charges' },
+      { type: '3 BHK + Staff', area: '2,575 sq. ft.', price: 'On Request' },
+      { type: '4 BHK + Staff', area: '2,950 sq. ft.', price: 'On Request' },
+      { type: '5 BHK + Staff', area: '3,900 sq. ft.', price: 'On Request' },
+    ],
+  },
+  {
+    id: 'dlf-the-aureva', title: 'DLF The Aureva', developer: 'DLF', sector: 63,
+    heading: 'Retirement residences', areaLabel: superArea, budgetPriceInLakh: 1236, tag: null,
+    overview: 'DLF The Aureva is a retirement community with four-bedroom residences and shared wellness facilities. Enquire for availability.',
+    amenities: [...common, 'Private Gardens / Balconies', 'Landscaped Garden', 'Shopping Centre', 'Restaurant', 'Cafeteria', 'Multipurpose Court'],
+    homes: [home('4 BHK', '4,121', '12.36')],
+  },
+  {
+    id: 'sobha-crescent', title: 'Sobha Crescent', developer: 'Sobha', sector: '63A',
+    areaLabel: 'Listed carpet area', budgetPriceInLakh: 586, tag: null,
+    overview: 'Sobha Crescent offers three- and four-bedroom apartments with landscaped gardens and recreation spaces.',
+    amenities: ['Swimming Pool', 'Gymnasium', 'Lounge', play, 'Landscaped Garden', 'Park', 'Natural Pond', 'Gazebo', 'Skating Rink'],
+    homes: [
+      home('3 BHK', '1,270–1,495', '5.86–6.90'),
+      home('4 BHK', '1,520–1,694', '6.87–7.64'),
+    ],
+  },
+  {
+    id: 'anant-raj-the-estate-one', title: 'Anant Raj The Estate One', developer: 'Anant Raj', sector: '63A',
+    overview: 'The Estate One is a residential development within the Anant Raj Estate township with three- and four-bedroom homes and dedicated staff accommodation.',
+    tag: null, amenities: ['Clubhouse', 'Retail Amenities'],
+    homes: [
+      { type: '3 BHK + Staff', price: 'On Request' },
+      { type: '4 BHK + Staff', price: 'On Request' },
+    ],
+  },
+  {
     id: 'ansal-esencia', title: 'Ansal Esencia', developer: 'Ansal API', sector: 67,
     category: 'builder-floor', heading: 'Independent floors', areaLabel: 'Listed unit size', tag: null,
     overview: 'Ansal Esencia offers independent floors, including a ground-floor layout with a basement and a second-floor layout with terraces.',
@@ -338,8 +422,43 @@ export const golfReady = [
   },
 ]
 
+export const golfData = [...golfReady, ...researchedGolfProjects]
+
 export function golfProject(data, enquiryUrl) {
-  const project = residentialProject({ tag: 'Ready To Move', ...data, imageLocation: 'golf-course-extension-road', contain: true }, enquiryUrl)
-  if (data.heading) project.sections[0].title = data.heading
+  const evidence = golfEvidence[data.id]
+  const project = residentialProject({
+    ...data, sector: evidence?.sector ?? data.sector, tag: evidence?.status ?? null,
+    imageLocation: 'golf-course-extension-road', contain: true,
+  }, enquiryUrl)
+  const overview = project.sections[0]
+  if (data.listingReferenceLabel && !data.textCover) {
+    project.listingReferenceLabel = data.listingReferenceLabel
+    project.sections = project.sections.filter(section => section.group !== 'Amenities' || section.features?.length)
+      .map(section => ({ ...section, previewLabel: data.listingReferenceLabel }))
+    if (!project.sections.some(section => section.group === 'Amenities')) delete project.sections[0].next
+  }
+  if (data.showListingStatus && project.tag) project.cardLocation += ' · ' + project.tag
+  if (data.heading) overview.title = data.heading
+  const readyUnverified = evidence?.verification?.startsWith('Reported ready')
+  if (evidence) {
+    overview.features = [...overview.features, readyUnverified ? 'Reported ready · confirm occupancy' : evidence.status || 'Confirm phase and possession'];
+    if (evidence.rera) overview.features.push('RERA ' + evidence.rera)
+    if (evidence.possessionDate) overview.features.push('Possession · ' + evidence.possessionDate)
+    if (evidence.verification && evidence.verification !== 'Partial — see sources and phase notes') overview.note = evidence.verification
+    if (evidence.sources.length) overview.link = { label: 'Project reference', href: evidence.sources[0] }
+  }
+  if (data.textCover) {
+    if (data.listingReferenceLabel) {
+      project.listingImage = project.image
+      project.listingReferenceLabel = data.listingReferenceLabel
+    }
+    project.textCover = true
+    project.image = undefined
+    project.sections = project.sections.filter(section => section.group !== 'Amenities' || section.features?.length)
+      .map(section => ({ ...section, image: undefined }))
+    if (project.sections.length && !project.sections.some(section => section.group === 'Amenities')) delete project.sections[0].next
+  }
+  project.sector = evidence?.sector ?? data.sector
+  project.microMarket = 'Golf Course Extension Road'
   return project
 }

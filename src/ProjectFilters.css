@@ -1,0 +1,61 @@
+.pg-project-filters { margin: 0 0 24px; }
+.pg-project-filters-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pg-project-filters-bar p { margin: 0 auto 0 0; font-size: 14px; }
+.pg-project-filters button, .pg-project-filters select, .pg-project-filters input {
+  box-sizing: border-box;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+  border: 1px solid #666;
+  border-radius: 10px;
+  background: #252525;
+  padding: 8px 12px;
+}
+.pg-project-filters button { cursor: pointer; }
+.pg-project-filters .pg-project-filter-clear { background: transparent; border-color: transparent; text-decoration: underline; }
+.pg-project-filters button:hover { background: #3a3a3a; }
+.pg-project-filters :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pg-project-filter-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  background: #171717;
+  border: 1px solid #555;
+  border-radius: 16px;
+}
+.pg-project-filter-panel label { display: grid; gap: 5px; min-width: 0; font-size: 13px; }
+.pg-project-filter-panel input, .pg-project-filter-panel select { min-width: 0; width: 100%; }
+.pg-project-filter-panel select:disabled { opacity: .65; }
+.pg-project-filter-search, .pg-project-filter-actions { grid-column: 1 / -1; }
+.pg-project-filter-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.pg-project-filter-backdrop { display: none; }
+@media (max-width: 799px) {
+  .pg-project-filters .pg-project-filter-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: rgb(0 0 0 / .58);
+  }
+  .pg-project-filter-panel {
+    position: fixed;
+    z-index: 101;
+    inset: auto 0 0;
+    max-height: 76vh;
+    max-height: 76dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 16px 16px 0 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .pg-project-filter-panel input, .pg-project-filter-panel select { font-size: 16px; }
+  .pg-project-filter-actions { position: sticky; bottom: 0; background: #171717; padding-top: 4px; }
+}

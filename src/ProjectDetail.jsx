@@ -62,7 +62,7 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
           {project.textCover ? <div className="kw-type-cover">
             <small>{project.subtitle}</small>
             <strong>{project.title}</strong>
-            <span>{item.homes?.[0]?.area || (section === 'Amenities' ? 'Amenities' : '3 & 4 BHK residences')}</span>
+            <span>{item.homes?.[0]?.area || (section === 'Amenities' ? 'Amenities' : project.microMarket === 'Golf Course Extension Road' ? 'Project information' : '3 & 4 BHK residences')}</span>
           </div> : item.interactive ? <Masterplan image={image} /> : image ? <ProjectPhoto item={item} alt={project.title + ' — ' + name} /> :
             <span>{section} · {name}<br />{name === 'Floor Plan' ? 'Plan' : 'Photography'} unavailable</span>}
           {item.illustration && <span className="kw-illustration">AI-generated illustration</span>}
@@ -86,6 +86,7 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
               {home.price && <dd>{home.rate && 'From '}{home.price}</dd>}
             </div>)}
           </dl>}
+          {configuration && !item.text && !item.homes?.some(home => home.price || home.rate) && <p>Price on Request</p>}
           {item.amenities && <ul className="kw-amenities">
             {item.amenities.map(({ label, icon, description }, i) =>
               <li key={label} style={{animationDelay: i * 55 + 'ms'}}>

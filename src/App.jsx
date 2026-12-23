@@ -1,6 +1,10 @@
 import { galleryPhoto } from './galleryImages'
 import { residenceCollections } from './residenceCollections'
-import { golfReady, golfProject } from './golfCourseExtension'
+import { golfData, golfProject } from './golfCourseExtension'
+import { golfCourseRoadData, golfCourseRoadProject } from './golfCourseRoad'
+import { golfEvidence, golfInventoryGroups } from './golfInventory'
+import { matchesProject, nameMatches, normalizeProject, projectFilterOptions } from './propertyFilters'
+import ProjectFilters from './ProjectFilters'
 import { emerelleDetails, emperor, newResidences, residentialProject } from './residentialProjects'
 import { delphineDetails, oliveGreens, vrikshya, westerlies, diplomaticGreens } from './expresswayProjects'
 import ProjectDetail from './ProjectDetail'
@@ -2185,11 +2189,16 @@ const HERO_HOMES_KUNDLI = {
 const cardPreviews = import.meta.glob('./properties/**/*-preview.webp', { eager: true, import: 'default' });
 
 function ListingCover({ property, preview = false }) {
-  if (property.textCover) return <span className="pg-type-cover">{property.title}</span>
-  const thumbnail = preview && cardPreviews['.' + property.image?.replace(/\.webp$/, '-preview.webp')];
+  const image = property.listingImage ?? property.image;
+  if (property.textCover && !image) return <span className="pg-type-cover">{property.title}</span>
+  const thumbnail = preview && image && cardPreviews['.' + image.replace(/\.webp$/, '-preview.webp')];
   return <>
-    <img src={thumbnail || galleryPhoto(property.image)} onError={tryNextProjectPhoto} alt={property.previewLabel || ''} loading="lazy" decoding="async"
+    <img src={thumbnail || galleryPhoto(image)} onError={tryNextProjectPhoto} alt={property.listingReferenceLabel || property.previewLabel || ''} loading="lazy" decoding="async"
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectPosition: property.cardPosition, objectFit: property.isPlan ? 'contain' : 'cover', background: property.isPlan ? '#fff' : undefined }} />
+    {property.listingReferenceLabel && <span style={{
+      position: 'absolute', top: 10, right: 10, maxWidth: 'calc(100% - 20px)', borderRadius: 4,
+      padding: '4px 6px', background: '#fff', color: '#171717', fontSize: 10,
+    }}>{property.listingReferenceLabel}</span>}
   </>
 }
 
@@ -2202,24 +2211,9 @@ const PROJECT_CATALOG = [
   ...residenceCollections(projectEnquiryUrl),
   westerlies(projectEnquiryUrl),
   diplomaticGreens(projectEnquiryUrl),
-  ...golfReady.map(data => golfProject(data, projectEnquiryUrl)),
+  ...golfData.map(data => golfProject(data, projectEnquiryUrl)),
+  ...golfCourseRoadData.map(data => golfCourseRoadProject(data, projectEnquiryUrl)),
 ];
-
-// Budget bands use lakh as the unit, with the upper bound excluded.
-const PROPERTY_BUDGETS = [
-  { label: 'Under ₹50L', min: 0, max: 50 },
-  { label: '₹50L–₹1Cr', min: 50, max: 100 },
-  { label: '₹1Cr–₹3Cr', min: 100, max: 300 },
-  { label: '₹3Cr–₹5Cr', min: 300, max: 500 },
-  { label: '₹5Cr+', min: 500, max: Infinity },
-];
-
-function propertyPriceInLakh(price) {
-  const match = price?.match(/^₹?\s*([\d,]+(?:\.\d+)?)\s*(cr|lakh|l)\b/i);
-  if (!match) return NaN;
-  const amount = Number(match[1].replaceAll(',', ''));
-  return match[2].toLowerCase() === 'cr' ? amount * 100 : amount;
-}
 
 function MorePropertiesRow({ columns, reducedMotion, children }) {
   const rowRef = useRef(null);
@@ -2267,6 +2261,34 @@ const listingNames = {
   'aipl-riviera': 'AIPL Riviera at Lake City',
 };
 
+const dwarkaIds = new Set(dwarkaGroups.flatMap(group => group.ids));
+const golfGroups = golfInventoryGroups(golfData.map(project => project.id));
+const propertyTypeNames = Object.fromEntries(PROJECT_CATEGORIES.map(({ id, title }) => [id, title]));
+const legacyDevelopers = {
+  dlf: 'DLF',
+  'smart-world-sky-arc': 'Smartworld',
+  'dlf-the-camellias': 'DLF',
+  'unity-the-amaryllis-versace': 'Unity Group',
+  'dubai-mercedes-vision-iconic': 'Binghatti',
+  'dubai-bugatti-residences': 'Binghatti',
+  'hero-homes-kundli': 'Hero Earth',
+  'krisumi-waterside-residences': 'Krisumi Corporation',
+  'krisumi-waterfall-residences': 'Krisumi Corporation',
+  'emaar-gurgaon-greens': 'Emaar',
+  'conscient-heritage-max': 'Conscient',
+};
+const PROJECT_INDEX = PROJECT_CATALOG.map(project => {
+  const microMarket = dwarkaIds.has(project.id) ? 'Dwarka Expressway' : project.microMarket;
+  return normalizeProject(project, {
+    location: DUBAI_PROPERTIES.includes(project) ? 'Dubai' : undefined,
+    microMarket,
+    developer: legacyDevelopers[project.id],
+    ...golfEvidence[project.id],
+    aliases: [...(golfEvidence[project.id]?.aliases ?? []), listingNames[project.id]],
+  });
+});
+const ALL_FILTER_OPTIONS = projectFilterOptions(PROJECT_INDEX, propertyTypeNames);
+
 function PropertyGrid({ properties, isMobile, reducedMotion, onOpen }) {
   return (
     <div style={{ display: 'grid', gap: isMobile ? 12 : 20 }}>
@@ -2311,37 +2333,15 @@ function PropertyGrid({ properties, isMobile, reducedMotion, onOpen }) {
   );
 }
 
-function AllProjectsView({ isMobile, onOpen }) {
+function AllProjectsView({ isMobile, onOpen, filters, onFiltersChange }) {
   const reveal = useMotionValue(1);
   const listingsRef = useRef(null);
-  const filterId = useId();
   const reducedMotion = useReducedMotion();
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [propertyType, setPropertyType] = useState('');
-  const [status, setStatus] = useState('');
-  const [location, setLocation] = useState('');
-  const [budget, setBudget] = useState('');
-  const selectedBudget = PROPERTY_BUDGETS.find(({ label }) => label === budget);
-  const activeFilterCount = [propertyType, status, location, budget].filter(Boolean).length;
   const listingSection = { scrollMarginTop: 96, maxWidth: 1760, margin: '64px auto 0', padding: isMobile ? '0 4vw' : '0 2vw' };
   const sectionHeading = { fontFamily: sans, fontSize: isMobile ? 'clamp(23px, 6.4vw, 30px)' : 42, fontWeight: 400, margin: 0 };
   const locationHeading = { ...sectionHeading, fontSize: isMobile ? 18 : 28, marginBottom: isMobile ? 12 : 20 };
   const gridProps = { isMobile, reducedMotion, onOpen };
-  const statuses = [...new Set(PROJECT_CATALOG.map(({ tag }) => tag).filter(Boolean))];
-  const properties = PROJECT_CATALOG.filter((property) => {
-    const price = property.budgetPriceInLakh ?? propertyPriceInLakh(property.price);
-const address = property.subtitle ?? '';
-const propertyLocation = DUBAI_PROPERTIES.includes(property)
-  ? 'Dubai'
-  : /\b(delhi|ncr|gurugram|gurgaon|noida|sonipat|kundli)\b/i.test(address)
-    ? 'Delhi NCR'
-    : ['Ahmedabad', 'Nagpur', 'Mumbai', 'Goa'].find((city) =>
-        new RegExp(`\\b${city}\\b`, 'i').test(address)
-      );    return (!location || propertyLocation === location)
-      && (!propertyType || property.category === propertyType)
-      && (!status || property.tag === status)
-      && (!selectedBudget || (price >= selectedBudget.min && price < selectedBudget.max));
-  });
+  const properties = PROJECT_INDEX.filter(entry => matchesProject(entry, filters)).map(entry => entry.project);
   const byId = new Map(properties.map(property => [property.id, property]));
   function takeProjects(ids) {
     return ids.flatMap(id => {
@@ -2355,7 +2355,10 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
   const dwarka = dwarkaGroups.map(({ id, title, ids }) => ({
     id, title, projects: takeProjects(ids),
   })).filter(group => group.projects.length);
-  const golf = takeProjects(golfReady.map(project => project.id));
+  const golf = golfGroups.map(({ id, title, ids }) => ({
+    id, title, projects: takeProjects(ids),
+  })).filter(group => group.projects.length);
+  const golfCourseRoad = takeProjects(golfCourseRoadData.map(project => project.id));
   const other = [...byId.values()];
   return (
     <main style={{
@@ -2365,44 +2368,6 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
       <style>{`
         .pg-more-property-card {
           translate: 0 calc(var(--pg-more-stagger, 0) * var(--pg-column, 0) * clamp(20px, 4vw, 55px));
-        }
-        .pg-filters-glass {
-          display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-          padding: 5px; border-radius: 16px;
-          border: 1px solid rgba(255,255,255,.20);
-          background: linear-gradient(125deg, rgba(255,255,255,.12), rgba(157,157,157,.045));
-          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 22px rgba(0,0,0,.28);
-        }
-        .pg-filters-glass select, .pg-filters-toggle, .pg-filters-reset {
-          color: inherit; color-scheme: dark; font: inherit; font-size: 13px;
-          min-height: 36px; cursor: pointer;
-        }
-        .pg-filters-glass select {
-          border: 1px solid transparent; border-radius: 10px;
-          background: rgba(255,255,255,.06); padding: 5px 9px;
-        }
-        .pg-budget-filter {
-          display: inline-flex; align-items: center; gap: 6px; padding-left: 10px;
-          border: 1px solid rgba(255,255,255,.28); border-radius: 10px;
-          background: rgba(255,255,255,.08); white-space: nowrap;
-          color: #ffffff; font-size: 13px;
-        }
-        .pg-budget-filter select { background: transparent; }
-        .pg-filters-glass option { background: #1f1f1f; color: #ffffff; }
-        .pg-filters-toggle {
-          display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
-          padding: 0 14px; min-height: 48px; border-radius: 16px;
-          border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08);
-          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-        }
-        .pg-filters-toggle[aria-expanded="true"], .pg-filters-toggle:hover,
-        .pg-filters-glass select:hover { background: rgba(255,255,255,.16); }
-        .pg-filters-reset { border: 0; background: transparent; padding: 0 8px; text-decoration: underline; }
-        .pg-filters-glass :focus-visible, .pg-filters-toggle:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
-        @media (max-width: 480px) {
-          .pg-filters-toggle { min-height: 44px; }
-          .pg-filters-glass { border-radius: 12px; }
         }
       `}</style>
       <div style={{ position: 'relative', height: '100svh' }}>
@@ -2415,63 +2380,9 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
       </div>
 
       <section ref={listingsRef} aria-labelledby="properties-heading" style={listingSection}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 24 }}>
-          <h2 id="properties-heading" style={sectionHeading}>
-            More Properties
-          </h2>
-          <div style={{ marginLeft: 'auto', display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, maxWidth: '100%' }}>
-            <div id={filterId} hidden={!filtersOpen}>
-              {filtersOpen && (
-                <motion.div
-                  initial={reducedMotion ? false : { clipPath: 'inset(0 0 0 100%)' }}
-                  animate={{ clipPath: 'inset(0 0 0 0%)' }}
-                  transition={{ duration: reducedMotion ? 0 : .24, ease: 'easeOut' }}
-                  className="pg-filters-glass"
-                >
-                  <select aria-label="Property type" value={propertyType} onChange={(event) => setPropertyType(event.target.value)}>
-                    <option value="">All property types</option>
-                    {PROJECT_CATEGORIES.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-                  </select>
-                  <select aria-label="Property status" value={status} onChange={(event) => setStatus(event.target.value)}>
-                    <option value="">All statuses</option>
-                    {statuses.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
-                  </select>
-                  <select aria-label="Location" value={location} onChange={(event) => setLocation(event.target.value)}>
-                    <option value="">All locations</option>
-                    <option value="Delhi NCR">Delhi NCR</option>
-                    <option value="Ahmedabad">Ahmedabad</option>
-                    <option value="Nagpur">Nagpur</option>
-                    <option value="Mumbai">Mumbai</option>
-                    <option value="Goa">Goa</option>
-                    <option value="Dubai">Dubai</option>
-                  </select>
-                  <label className="pg-budget-filter">
-                    <span>Budget</span>
-                    <select value={budget} onChange={(event) => setBudget(event.target.value)}>
-                      <option value="">Any budget</option>
-                      {PROPERTY_BUDGETS.map(({ label }) => <option key={label} value={label}>{label}</option>)}
-                    </select>
-                  </label>
-                  {activeFilterCount > 0 && (
-                    <button type="button" onClick={() => { setPropertyType(''); setStatus(''); setLocation(''); setBudget(''); }}
-                      className="pg-filters-reset">
-                      Reset
-                    </button>
-                  )}
-                </motion.div>
-              )}
-            </div>
-            <button type="button" aria-expanded={filtersOpen} aria-controls={filterId} onClick={() => setFiltersOpen(!filtersOpen)}
-              className="pg-filters-toggle">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 7h5m4 0h7M4 17h9m4 0h3" />
-                <circle cx="11" cy="7" r="2" />
-                <circle cx="15" cy="17" r="2" />
-              </svg>
-              {filtersOpen ? 'Close filters' : `Filters${activeFilterCount ? ' (' + activeFilterCount + ')' : ''}`}
-            </button>
-          </div>
-        </div>
+        <h2 id="properties-heading" style={{ ...sectionHeading, marginBottom: 20 }}>More Properties</h2>
+        <ProjectFilters filters={filters} onChange={onFiltersChange} options={ALL_FILTER_OPTIONS}
+          count={properties.length} total={PROJECT_INDEX.length} />
         {properties.length === 0 && <p role="status">No properties match these filters.</p>}
         {other.length > 0 && <PropertyGrid properties={other} {...gridProps} />}
       </section>
@@ -2491,7 +2402,20 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
       {golf.length > 0 && (
         <section aria-labelledby="golf-heading" style={{ ...listingSection, marginTop: 0, display: 'flow-root' }}>
           <h2 id="golf-heading" style={{ ...sectionHeading, marginTop: 30, marginBottom: 24 }}>Golf Course Extension Road</h2>
-          <PropertyGrid properties={golf} {...gridProps} />
+          {golf.map(({ id, title, projects }, index) => (
+            <section key={id} aria-labelledby={'golf-' + id + '-heading'} style={{ marginTop: index ? 48 : 0 }}>
+              <h3 id={'golf-' + id + '-heading'} style={locationHeading}>
+                {title} <small style={{ fontSize: '0.65em', opacity: .7 }}>({projects.length})</small>
+              </h3>
+              <PropertyGrid properties={projects} {...gridProps} />
+            </section>
+          ))}
+        </section>
+      )}
+      {golfCourseRoad.length > 0 && (
+        <section aria-labelledby="golf-course-road-heading" style={listingSection}>
+          <h2 id="golf-course-road-heading" style={{ ...sectionHeading, marginBottom: 24 }}>Golf Course Road</h2>
+          <PropertyGrid properties={golfCourseRoad} {...gridProps} />
         </section>
       )}
       {launches.length > 0 && (
@@ -2504,10 +2428,11 @@ const propertyLocation = DUBAI_PROPERTIES.includes(property)
   );
 }
 
-function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories }) {
+function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories, filters, onFiltersChange }) {
   const category = PROJECT_CATEGORIES.find(({ id }) => id === categoryId);
-  if (!category) return <AllProjectsView isMobile={isMobile} onOpen={onOpen} />;
-  const properties = PROJECT_CATALOG.filter((property) => property.category === category.id);
+  if (!category) return <AllProjectsView isMobile={isMobile} onOpen={onOpen} filters={filters} onFiltersChange={onFiltersChange} />;
+  const entries = PROJECT_INDEX.filter(entry => entry.propertyTypes.includes(category.id));
+  const properties = entries.filter(entry => matchesProject(entry, { ...filters, type: category.id })).map(entry => entry.project);
 
   return (
     <main style={{
@@ -2523,7 +2448,9 @@ function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories }) {
           style={{ fontFamily: sans, fontSize: isMobile ? 32 : 52, fontWeight: 400, margin: '0 0 24px' }}>
           {category?.title ?? 'All Projects'}
         </h1>
-        {category && properties.length === 0 && <p>No properties listed in this category yet.</p>}
+        <ProjectFilters filters={filters} onChange={onFiltersChange} options={projectFilterOptions(entries, propertyTypeNames)}
+          count={properties.length} total={entries.length} fixedType />
+        {properties.length === 0 && <p role="status">No properties match these filters.</p>}
         <div style={{
           display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
           gap: isMobile ? 12 : 20,
@@ -2571,11 +2498,8 @@ function PropertySearch({ onOpen }) {
   const trigger = useRef(null);
   const input = useRef(null);
   const panelId = useId();
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = terms.length ? PROJECT_CATALOG.filter(({ title }) => {
-    const name = title.toLowerCase();
-    return terms.every((term) => name.includes(term));
-  }) : [];
+  const hasQuery = Boolean(query.trim());
+  const results = hasQuery ? PROJECT_INDEX.filter(entry => nameMatches(entry, query)).map(entry => entry.project) : [];
 
   useEffect(() => {
     if (!open) return;
@@ -2648,9 +2572,9 @@ function PropertySearch({ onOpen }) {
             style={{ width: '100%', minWidth: 0, background: 'transparent', color: 'inherit', font: 'inherit', fontSize: 16, border: 0, padding: '10px 0' }} />
           <button type="button" aria-label="Close search" onClick={close}
             style={{ width: 44, height: 44, background: 'none', color: 'inherit', border: 0, fontSize: 24, cursor: 'pointer' }}>×</button>
-          {terms.length > 0 && <div className="pg-search-results">
+          {hasQuery && <div className="pg-search-results">
           <div aria-live="polite" role="status" style={{ padding: '9px 4px 3px', fontSize: 13 }}>
-            {terms.length ? (results.length ? `${results.length} found` : 'No matching properties.') : 'Type a property name.'}
+            {results.length ? `${results.length} found` : 'No matching properties.'}
           </div>
           {results.length > 0 && (
             <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0', maxHeight: 'min(48vh, 320px)', overflowY: 'auto' }}>
@@ -2682,6 +2606,8 @@ export default function App() {
   const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess();
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [projectCategory, setProjectCategory] = useState(null);
+  const [projectFiltersByView, setProjectFiltersByView] = useState({});
+  const filterScope = projectCategory ?? 'all';
   const [selectedProject, setSelectedProject] = useState(null);
   const landingActive = pageVisible && !projectsOpen;
 
@@ -3194,7 +3120,9 @@ export default function App() {
           enquiryUrl={projectEnquiryUrl(selectedProject.title)} />
       )}
 
-      {projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects} />}
+      {projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects}
+        filters={projectFiltersByView[filterScope] ?? {}}
+        onFiltersChange={filters => setProjectFiltersByView(previous => ({ ...previous, [filterScope]: filters }))} />}
 
       <div style={{ display: projectsOpen ? 'none' : 'block' }}>
         <div style={{ position: 'sticky', top: 0, height: V(100), zIndex: 0, overflow: 'hidden', background: BG }}>
