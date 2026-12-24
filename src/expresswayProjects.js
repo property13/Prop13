@@ -56,23 +56,33 @@ export function delphineDetails(project) {
 
 const plotFields = ['Plot Sizes', 'Plot Dimensions', 'Facing Options', 'Plot Availability', 'Pricing', 'Payment Plan']
 export function oliveGreens(whatsapp, details = {}) {
-  const image = '/properties/dwarka-expressway/m2k-olive-greens/m2k-olive-greens-masterplan.png'
-  const message = 'Hi, I am interested in M2K Olive Greens and would like to know more about plot availability, sizes and pricing.'
+  const imageBase = '/properties/dwarka-expressway/m2k-olive-greens/m2k-olive-greens-'
+  const image = imageBase + 'cover.png'
+  const address = 'Sector 104, Gurugram'
+  const message = 'Hi, I am interested in M2K Olive Greens in Sector 104. Please share current availability and pricing for residential plots and 3 BHK independent floors.'
   const features = plotFields.filter(key => details[key] != null && details[key] !== '').map(key => key + ' · ' + details[key])
-  const plan = { image, contain: true }
+  const cover = { image, contain: true, illustration: true, aspectRatio: '601 / 446' }
+  const plan = { image: imageBase + 'masterplan.png', contain: true }
   return {
     id: 'm2k-olive-greens', title: 'M2K Olive Greens', category: 'plots', developer: 'M2K',
-    image, subtitle: 'Sector 104, Gurugram', cardLocation: 'Residential plots · Sector 104, Gurugram',
-    isPlan: true,
-    contact: { label: 'Enquire About Plots', href: whatsapp + '?text=' + encodeURIComponent(message) },
+    image, subtitle: address, cardLocation: address,
+    contact: { label: 'Enquire on WhatsApp', href: whatsapp + '?text=' + encodeURIComponent(message) },
     sections: [
-      { ...plan, title: 'A Space to Build Your Own Dream Home', next: 'Explore Masterplan',
-        text: 'Design a home of your own on a residential plot in a planned community with green spaces and an organised road network.' },
+      { ...cover, title: 'Residential plots and independent floors', next: 'Explore Masterplan',
+        text: 'M2K Olive Greens is a plotted community in Sector 104. M2K Olive Green Floors is a separately registered development of independent floors within the community.' },
       { ...plan, group: 'Masterplan', interactive: true, title: 'Residential layout',
         features: ['Planned Residential Plots', 'Organised Internal Roads', 'Landscaped Green Spaces', 'Dedicated Recreational Areas', 'Community Spaces', 'Planned Entry and Exit Points'] },
       ...(features.length ? [{ ...plan, group: 'Plot Details', title: 'Plot Details', features }] : []),
-      { ...plan, group: 'Amenities', title: 'Shared spaces', features: ['Landscaped Green Spaces', 'Dedicated Recreational Areas', 'Community Spaces'] },
-      { ...plan, group: 'Location', title: 'Sector 104, Gurugram', sub: 'M2K Olive Greens',
+      { ...cover, group: 'Amenities', title: 'Amenities listed for Olive Green Floors', features: [
+        'Swimming Pool', 'Gymnasium', 'Clubhouse', 'Mini Theatre', 'Crèche / Day Care', 'Children’s Play Area',
+        'Landscaped Garden', 'Banquet Hall', 'Gazebo',
+      ] },
+      { ...cover, group: 'Independent Floors', title: 'M2K Olive Green Floors',
+        homes: [{ type: '3 BHK', variant: '3 BHK Independent Floor · Carpet area', area: '745–833 sq. ft.', price: '₹1.85–2.07 Cr + Charges' }],
+        features: ['Promoter-declared completion · December 2029'],
+        note: 'Indicative listing price. Confirm current charges and availability.',
+        link: { label: 'Haryana RERA registration', href: 'https://haryanarera.gov.in/view_project/view_certificate/MTgwNQ%3D%3D' } },
+      { ...plan, group: 'Location', title: address, sub: 'M2K Olive Greens',
         text: 'The masterplan shows the community’s entry and exit points and the internal roads connecting the plots.' },
     ],
   }

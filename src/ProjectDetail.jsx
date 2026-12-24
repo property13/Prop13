@@ -1,8 +1,8 @@
-import { galleryPhoto } from './galleryImages'
+import { imageFallback, responsiveImage } from './responsiveMedia'
 import DynamicConfigurationAccordion from './DynamicConfigurationAccordion'
 import { configurationGroups } from './configurationGroups'
 import Masterplan from './Masterplan'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import './ProjectDetail.css'
 
@@ -39,8 +39,10 @@ function projectGroups(project) {
 }
 
 function ProjectPhoto({ item, alt }) {
-  return <img src={galleryPhoto(item.image)} alt={item.previewLabel || alt}
-    onError={item.onImageError} style={item.contain ? { objectFit: 'contain' } : undefined} />
+  return <img {...responsiveImage(item.image, '(max-width: 720px) 91vw, (max-width: 960px) 61vw, 55vw')}
+    alt={item.previewLabel || alt} decoding="async"
+    onError={event => imageFallback(event, item.image, item.onImageError)}
+    style={item.contain ? { objectFit: 'contain' } : undefined} />
 }
 
 function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails, enquiryUrl, configuration }) {
@@ -123,7 +125,8 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
       {items.map(({ label, title, image, caption, onImageError },i) =>
         <button key={i} aria-label={label || title} title={label || title}
           aria-pressed={index === i} onClick={() => select(i)}>
-          {image ? <img src={galleryPhoto(image)} onError={onImageError} alt="" /> : <span>{label || title}</span>}
+          {image ? <img {...responsiveImage(image, '122px', { small: true })} loading="lazy" decoding="async"
+            onError={event => imageFallback(event, image, onImageError)} alt="" /> : <span>{label || title}</span>}
           {caption && image && <span>{label}</span>}
         </button>)}
     </div>}
@@ -140,7 +143,7 @@ function ConfigurationGallery({ project, group, ...enquiry }) {
 
 export default function ProjectDetail({ project, onBack, headerHeight, ...enquiry }) {
   const [[active,index],setView] = useState([0,0])
-  const groups = projectGroups(project)
+  const groups = useMemo(() => projectGroups(project), [project])
   const section = groups[active].name
   return <main className="kw" style={{paddingTop: headerHeight}}>
     <div className="kw-layout">
@@ -158,7 +161,7 @@ export default function ProjectDetail({ project, onBack, headerHeight, ...enquir
           {group => <ConfigurationGallery group={group} project={project} {...enquiry} />}
         </DynamicConfigurationAccordion> :
         <Gallery project={project} group={groups[active]} index={index} {...enquiry}
-          select={(i,next) => setView([next ? active + 1 : active, i])} />}
+          select={(i,next) => setView([next ? Math.min(active + 1, groups.length - 1) : active, i])} />}
     </div>
   </main>
 }

@@ -3,9 +3,23 @@ import { residentialProject } from './residentialProjects'
 const common = ['Swimming Pool', 'Gymnasium', 'Clubhouse', 'Children’s Play Area']
 const sports = ['Badminton Court', 'Basketball Court']
 const area = 'Super built-up area'
+const carpet = 'Carpet area'
 const home = (type, size, price, charges = true) => ({
   type, area: size + ' sq. ft.', price: '₹' + price + ' Cr' + (charges ? ' + Charges' : ''),
 })
+
+export const golfCourseRoadGroups = [
+  { id: 'ready', title: 'Ready to Move Projects', ids: [
+    'dlf-hamilton-court', 'suncity-platinum-towers', 'dlf-the-aralias', 'dlf-the-magnolias',
+    'dlf-the-camellias', 'dlf-the-pinnacle', 'dlf-westend-heights', 'vipul-belmonte', 'dlf-the-crest',
+    'dlf-the-belaire', 'salcon-the-verandas', 'suncity-heights', 'dlf-the-grove',
+  ] },
+  { id: 'construction', title: 'Under Construction Projects', ids: [
+    'experion-one42', 'godrej-miraya', 'tulip-monsella', 'dalcore-the-falcon', 'godrej-sora',
+    'godrej-astra', 'dlf-the-dahlias',
+  ] },
+  { id: 'upcoming', title: 'Latest & Upcoming Projects', ids: ['godrej-samaris'] },
+]
 
 export const golfCourseRoadData = [
   {
@@ -76,6 +90,13 @@ export const golfCourseRoadData = [
     ],
   },
   {
+    id: 'dlf-the-grove', title: 'DLF The Grove', developer: 'DLF', sector: 54,
+    category: 'builder-floor', heading: 'Independent floors', areaLabel: 'Listed carpet area',
+    overview: 'DLF The Grove offers four-bedroom independent floors in DLF Phase 5, Gurugram.',
+    amenities: ['Swimming Pool', 'Crèche / Day Care', 'Park', 'ATM', 'Cafeteria', 'Gated Community', 'Paved Compound', 'Community Hall', 'CCTV Camera Security'],
+    homes: [home('4 BHK', '2,422–4,942', '7.23–14.74')],
+  },
+  {
     id: 'salcon-the-verandas', title: 'Salcon The Verandas', developer: 'Salcon', sector: 54, areaLabel: area,
     overview: 'The Verandas offers four- to six-bedroom apartments with leisure and sports amenities.',
     amenities: [...common, 'Park', 'Badminton Court', 'Squash Court', 'Basketball Court', 'Yoga & Meditation Area'],
@@ -84,6 +105,83 @@ export const golfCourseRoadData = [
       home('5 BHK', '5,330–5,500', '19.99–20.63'),
       home('6 BHK', '6,068–6,425', '22.76–24.09'),
     ],
+  },
+  {
+    id: 'suncity-heights', title: 'Suncity Heights', developer: 'Suncity', sector: 54,
+    overview: 'Suncity Heights offers three- and four-bedroom apartments and four- and five-bedroom duplexes in Sector 54. Shared amenities include a pool, clubhouse and landscaped garden.',
+    amenities: [...common, 'Landscaped Garden', 'Park', 'Jogging Track', 'Shopping Centre', 'ATM'],
+    homes: [
+      { ...home('3 BHK', '2,302–2,304', '5–5.50', false), variant: 'Apartment · Carpet area' },
+      { ...home('4 BHK', '2,850–2,950', '7.25', false), variant: 'Apartment & Duplex · Carpet area' },
+      { ...home('5 BHK', '4,994–5,033', '11.91–13.50', false), variant: 'Duplex · Super built-up area' },
+    ],
+  },
+  {
+    id: 'godrej-samaris', title: 'Godrej Samaris', developer: 'Godrej Properties', sector: 53,
+    tag: 'Under Construction', areaLabel: area,
+    overview: 'Godrej Samaris offers three- and four-bedroom apartments in Sector 53, with landscaped trails and co-working spaces.',
+    amenities: ['Swimming Pool', 'Clubhouse', 'Lounge', 'EV Charging Stations', 'Landscaped Garden', 'Forest Trail', 'Co-Working Spaces', 'Nature Trail', 'Sun Deck'],
+    homes: [home('3 BHK', '2,935–2,984', '9.83–10'), home('4 BHK', '3,723–3,750', '12.47–12.56')],
+  },
+  {
+    id: 'dlf-the-dahlias', title: 'DLF The Dahlias', developer: 'DLF', sector: 54,
+    tag: 'Under Construction', areaLabel: area,
+    overview: 'The Dahlias is a DLF development in Sector 54 with landscaped grounds and four- and five-bedroom apartments among its listed configurations.',
+    amenities: [...common, 'Mini Theatre', 'Lounge', 'Rooftop Lounge', 'Landscaped Garden', 'Jogging Track'],
+    homes: [home('4 BHK', '9,569', '91.86'), home('5 BHK', '10,500', '100.80')],
+  },
+  {
+    id: 'godrej-astra', title: 'Godrej Astra', developer: 'Godrej Properties', sector: 54,
+    tag: 'Under Construction', areaLabel: carpet,
+    overview: 'Godrej Astra offers three- and four-bedroom apartments in Sector 54, with a clubhouse, landscaped garden and leisure facilities.',
+    amenities: [...common, 'Theatre', 'Landscaped Garden', 'Yoga & Meditation Area', 'Restaurant', 'Library'],
+    homes: [home('3 BHK', '2,061–2,970', '10–11.90', false), home('4 BHK', '2,780–2,882', '13.96–14.50', false)],
+  },
+  {
+    id: 'godrej-sora', title: 'Godrej Sora', developer: 'Godrej Properties', sector: 53,
+    tag: 'Under Construction', areaLabel: carpet,
+    overview: 'Godrej Sora offers three- and four-bedroom apartments in Sector 53, with a spa and indoor sports facilities.',
+    amenities: ['Swimming Pool', 'Clubhouse', 'Children’s Play Area', 'Park', 'Badminton Court', 'Squash Court', 'Indoor Games', 'Spa', 'Car Parking'],
+    homes: [home('3 BHK', '1,552', '8.31'), home('4 BHK', '1,942–2,250', '10.56–13.01')],
+  },
+  {
+    id: 'tulip-monsella', title: 'Tulip Monsella', developer: 'Tulip Infratech', sector: 53,
+    tag: 'Under Construction', areaLabel: carpet,
+    overview: 'Tulip Monsella offers three-, four- and five-bedroom apartments on Golf Course Road in Sector 53.',
+    amenities: [...common, 'Golf Course', 'Mini Theatre', 'Banquet Hall', 'Amphitheatre', 'Jogging Track'],
+    homes: [home('3 BHK', '1,638–1,647', '14.37–14.46'), home('4 BHK', '2,229', '18.42'), home('5 BHK', '2,822', '22.52')],
+  },
+  {
+    id: 'godrej-miraya', title: 'Godrej Miraya', developer: 'Godrej Properties', sector: 43,
+    tag: 'Under Construction', areaLabel: carpet,
+    overview: 'Godrej Miraya is a three-tower development in Sector 43. The listed four-bedroom apartments have access to gardens and recreation facilities.',
+    amenities: [...common, 'Landscaped Garden', 'Park', 'Jogging Track', 'Squash Court', 'Yoga & Meditation Area'],
+    homes: [home('4 BHK', '2,238–2,288', '14.80–15.14')],
+  },
+  {
+    id: 'experion-one42', title: 'Experion One42', developer: 'Experion', sector: 42,
+    tag: 'Under Construction',
+    overview: 'Experion One42 is a four- and five-bedroom apartment development on Golf Course Road in Sector 42.',
+    amenities: ['Clubhouse'],
+    homes: [{ type: '4 BHK', price: 'On Request' }, { type: '5 BHK', price: 'On Request' }],
+  },
+  {
+    id: 'dalcore-the-falcon', title: 'Dalcore The Falcon', developer: 'Dalcore', sector: 53,
+    tag: 'Under Construction', areaLabel: carpet,
+    overview: 'Dalcore The Falcon is a residential tower with three- and four-bedroom apartments on Golf Course Road in Sector 53.',
+    amenities: ['Swimming Pool', 'Gymnasium', 'Clubhouse', 'Mini Theatre', 'Park', 'Jogging Track',
+      'Yoga & Meditation Area', 'Restaurant', 'Cafeteria'],
+    homes: [
+      { type: '3 BHK', area: '2,247 sq. ft.', price: 'On Request' },
+      { type: '4 BHK', area: '2,787 sq. ft.', price: 'On Request' },
+    ],
+  },
+  {
+    id: 'dlf-westend-heights', title: 'DLF Westend Heights', developer: 'DLF', sector: 53,
+    tag: 'Ready to Move', areaLabel: area,
+    overview: 'DLF Westend Heights offers four-bedroom apartments in DLF Phase 5, with a clubhouse, terrace garden and leisure facilities.',
+    amenities: [...common, 'Terrace Garden', 'Park', 'Basketball Court', 'Shopping Centre', 'Multipurpose Hall'],
+    homes: [home('4 BHK', '2,500–2,700', '6.75–7.29')],
   },
 ]
 

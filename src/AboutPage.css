@@ -1,0 +1,103 @@
+.pg-about-header { --about-ink:#fff; --about-invert:1 }
+.pg-about-header.on-ivory { --about-ink:#531128; --about-invert:0 }
+.pg-about-header > button img { filter:brightness(0) invert(var(--about-invert)) !important }
+.pg-about-header .pg-site-nav,
+.pg-about-header button[aria-label="Open menu"] { color:var(--about-ink) !important; background:transparent !important }
+.about-page {
+  --paper:#faf7ef;
+  --wine:#57132a;
+  --screen:100vh;
+  background:var(--paper);
+  color:var(--wine);
+  font-family:"Times New Roman",Times,serif;
+}
+@supports(height:100svh) { .about-page { --screen:100svh } }
+.ab-intro,.ab-panel {
+  height:var(--screen);
+  position:relative;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.about-page small,.ab-intro button {
+  position:absolute;
+  font:400 clamp(9px,.78vw,14px)/1.3 Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.34em;
+  top:max(85px,12%);
+}
+.ab-intro { background:#000; color:#fff }
+.ab-intro small { top:max(80px,28%) }
+.ab-intro h1,.ab-story h2 {
+  margin:0;
+  font:400 min(11.6vw,23vh)/1.23 "Times New Roman",Times,serif;
+  letter-spacing:-.065em;
+  text-align:center;
+}
+.ab-intro h1,.ab-story h2 {
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+.ab-intro h1 span { display:inline-block; overflow:hidden; padding:0 .1em; vertical-align:middle }
+.ab-intro b { display:inline-block; font-weight:400; animation:ab-rise .85s cubic-bezier(.2,.72,.18,1) backwards }
+@keyframes ab-rise { from { transform:translateY(110%) } }
+.ab-intro button {
+  top:70%;
+  color:inherit;
+  border:0;
+  background:none;
+  cursor:pointer;
+  padding:12px;
+  font-size:10px;
+  letter-spacing:.22em;
+}
+.ab-intro svg { display:block; margin:12px auto; height:min(6vh,56px); animation:ab-drift 1.7s ease-in-out infinite alternate }
+@keyframes ab-drift { to { transform:translateY(10px) } }
+.ab-story { height:calc(var(--screen) * 2.4); background:#000; color:var(--paper) }
+.ab-panel { position:sticky; top:0 }
+.ab-story small,.ab-story em { color:#deb78e }
+.ab-story h2 { position:relative; font-size:min(10vw,20vh); line-height:1 }
+.ab-story em { display:block; font-size:.54em; letter-spacing:-.05em; margin-top:.12em }
+.ab-story img { position:absolute; top:0; aspect-ratio:3/4; object-fit:cover }
+.ab-types { height:calc(var(--screen) * 5) }
+.ab-photo { position:absolute; width:15.5%; height:35%; left:5.5%; top:18% }
+.ab-side1 { left:auto; top:auto; bottom:15%; right:6%; width:17%; height:39% }
+.ab-photo img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  clip-path:inset(100% 0 0); transition:clip-path .58s cubic-bezier(.22,.7,.22,1);
+}
+.ab-photo .revealed { clip-path:inset(0) }
+.ab-types ul { list-style:none; padding:0; margin:0; text-align:center; width:54% }
+.ab-types li {
+  position:relative; font:400 min(4.9vw,9vh)/1.23 "Lay Grotesk",Arial,sans-serif;
+  letter-spacing:-.05em; text-transform:uppercase; color:#cbc4bb; transition:color .35s;
+}
+.ab-types li[aria-current] { color:var(--wine) }
+.ab-types li::before,.ab-types li::after {
+  content:""; position:absolute; top:50%; left:0; width:10%; height:1px;
+  background:#b89084; transform:scaleX(0); transition:transform .4s;
+}
+.ab-types li::after { left:auto; right:0 }
+.ab-types li[aria-current]::before,.ab-types li[aria-current]::after { transform:scaleX(1) }
+.ab-types small:last-child { top:auto; bottom:7%; font-variant-numeric:tabular-nums }
+@media(max-aspect-ratio:4/5) {
+  .ab-intro h1 { font-size:21vw; line-height:1.04 }
+  .ab-intro h1 span { display:block; padding-bottom:.1em }
+  .ab-intro small { top:24% }
+  .ab-intro button { top:73% }
+  .ab-story h2 { font-size:11vw }
+  .ab-story img { aspect-ratio:1/2 }
+  .ab-types ul { width:90% }
+  .ab-types li { font-size:min(8.8vw,5.6vh) }
+  .ab-photo { width:32%; height:19%; top:11% }
+  .ab-side1 { top:auto; bottom:10% }
+  .ab-types small:first-child { top:17%; right:8% }
+  .ab-types small:last-child { bottom:17%; left:12% }
+}
+@media(prefers-reduced-motion:reduce) {
+  .about-page *,.about-page *::before,.about-page *::after { animation:none; transition:none }
+  .ab-story { height:var(--screen) }
+  .ab-story img { top:25% }
+  .ab-story img:nth-of-type(even) { top:58% }
+  .ab-story img:nth-of-type(3),.ab-story img:nth-of-type(4),.ab-story img:nth-of-type(7),.ab-story img:nth-of-type(8) { display:none }
+}
+.ab-intro h1 span { white-space:nowrap }

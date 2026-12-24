@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { responsiveImage } from './responsiveMedia';
 import './PropertyEnquiry.css';
 
 const endpoint = '/api/property-enquiry';
@@ -22,30 +23,10 @@ const COUNTRY_CODES = [
   },
 ];
 
-export function usePropertyAccess() {
-  const [access, setAccess] = useState({ granted: false });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function restoreAccess() {
-      try {
-        const response = await fetch(endpoint, { signal: controller.signal, cache: 'no-store' });
-        const data = response.ok ? await response.json() : null;
-        if (!controller.signal.aborted && data?.granted === true) setAccess({ granted: true });
-      } catch {
-        // An unavailable server leaves listings locked.
-      }
-    }
-    void restoreAccess();
-    return () => controller.abort();
-  }, []);
-
-  return [access, () => setAccess({ granted: true })];
-}
-
 export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, projectId, projectTitle }) {
   const dialog = useRef(null);
   const submitting = useRef(false);
+  const request = useRef(null);
   const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
@@ -62,6 +43,7 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
     element.showModal();
     document.body.style.overflow = 'hidden';
     return () => {
+      request.current?.abort();
       element.close();
       document.body.style.overflow = previousOverflow;
     };
@@ -93,6 +75,9 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
     submitting.current = true;
     setBusy(true);
     setError('');
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 15_000);
     try {
       const fullPhone = `${selectedCountry.code}${phone}`;
       const response = await fetch(endpoint, {
@@ -106,7 +91,7 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
           projectId,
           projectTitle,
         }),
-        signal: AbortSignal.timeout(15_000),
+        signal: controller.signal,
       });
       if (response.status === 400) {
         const result = await response.json();
@@ -128,6 +113,8 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
     } catch {
       setError('We couldn’t save your enquiry. Please try again.');
     } finally {
+      clearTimeout(timeout);
+      request.current = null;
       submitting.current = false;
       setBusy(false);
     }
@@ -136,7 +123,7 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
   return (
     <dialog ref={dialog} className="pg-enquiry" aria-labelledby="pg-enquiry-title"
       onCancel={(event) => { event.preventDefault(); if (!submitting.current) onClose(); }}>
-      <div className="pg-enquiry-image" style={image ? { backgroundImage: `linear-gradient(170deg, #0009, transparent 65%), url("${image}")` } : { background: '#171717' }}>
+      <div className="pg-enquiry-image" style={image ? { backgroundImage: `linear-gradient(170deg, #0009, transparent 65%), url("${responsiveImage(image, '450px').src}")` } : { background: '#171717' }}>
         <span>Property<br />Gallery</span>
         <button className="pg-enquiry-close" type="button" aria-label="Close enquiry" onClick={onClose} disabled={busy}>×</button>
       </div>

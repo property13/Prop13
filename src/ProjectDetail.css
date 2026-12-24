@@ -1,4 +1,3 @@
-.pg-type-cover {position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 8% 20%;background:#ede8de;color:#2e332b;font:clamp(21px,2.7vw,48px)/1.08 Georgia,serif;text-wrap:balance}
 .kw-type-cover {display:grid;justify-items:center;gap:18px;padding:7%;text-align:center}
 .kw-type-cover strong {font:normal clamp(30px,4vw,70px)/1.05 Georgia,serif;color:#171717;text-wrap:balance}
 .kw-type-cover span {border-top:1px solid var(--line);padding-top:15px}
@@ -37,7 +36,7 @@
 .kw button:focus-visible {outline:2px solid var(--project-accent);outline-offset:-2px}
 .kw .kw-back {grid-area:1/1;align-self:center;font-size:14px;padding:10px 0}
 .kw small {display:block;font:500 11px/1.65 Arial;letter-spacing:.17em;text-transform:uppercase;color:var(--bronze)}
-.kw-layout {display:grid;grid-template-columns:13% minmax(0,1fr) 23%;column-gap:3vw;row-gap:2.5vh;margin:3vh auto 0;max-width:1900px}
+.kw-layout {display:grid;grid-template-columns:13% minmax(0,1fr) minmax(0,23%);column-gap:3vw;row-gap:2.5vh;margin:3vh auto 0;max-width:1900px}
 .kw nav {grid-area:2/1;display:flex;flex-direction:column;align-items:start}
 .kw nav button {position:relative;padding:12px 0 12px 18px;color:#68645f;transition:color .25s}
 .kw nav i {background:var(--project-accent);position:absolute;left:0;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%}
@@ -48,7 +47,7 @@
 .kw-frame {grid-area:2/2;height:clamp(375px,56svh,45vw);overflow:hidden;background:#f6f5f2;display:grid;place-items:center;text-align:center;color:var(--bronze)}
 .kw img {width:100%;height:100%;object-fit:cover;display:block;min-height:0}
 .kw-frame img {animation:kw-zoom 1.35s ease-out both}
-.kw aside {grid-area:2/3;padding-top:1vh}
+.kw aside {grid-area:2/3;min-width:0;padding-top:1vh;overflow-wrap:anywhere}
 .kw p {color:#66615b;line-height:1.7;font-size:14px;max-width:34ch;margin:18px 0}
 .kw .kw-next {color:var(--project-accent);padding:10px 0;border-bottom:1px solid}
 .kw ul {padding:0;margin:0;list-style:none}
@@ -88,7 +87,7 @@
 .kw a.kw-next {display:inline-block;text-decoration:none}
 .kw h1,.kw h2,.kw small {overflow-wrap:anywhere}
 @media(max-width:960px){
-  .kw nav {overflow-x:auto;scrollbar-width:thin}
+  .kw nav {min-width:0;overflow-x:auto;scrollbar-width:thin}
   .kw nav button {flex:none;white-space:nowrap}
 }
 .kw .kw-frame:has(.kw-preview-label) {aspect-ratio:auto;height:clamp(340px,56svh,45vw)}

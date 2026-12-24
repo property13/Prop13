@@ -58,6 +58,7 @@ const internationalCity = {
 
 const diplomatic = {
   id: 'puri-diplomatic-residences', title: 'Puri Diplomatic Residences', sector: 111, developer: 'Puri',
+  listingImage: '/properties/dwarka-expressway/puri-diplomatic-residences/puri-diplomatic-residences-listing-cover.webp',
   overview: 'Three-bedroom residences with access to a rooftop pool, a pool deck and indoor courts for squash and badminton.',
   amenities: ['Swimming Pool', 'Squash Court', 'Rooftop Swimming Pool', 'Indoor Games Room', 'Badminton Court', 'Pool Deck'],
   homes: [
@@ -413,11 +414,11 @@ export function residentialProject(data, enquiryUrl) {
     note: 'Indicative pricing. Please confirm current rates and availability.',
   }))
   return {
-    id, title, category, developer, tag, image, subtitle: address, cardLocation: address,
+    id, title, category, developer, tag, image, listingImage: data.listingImage, subtitle: address, cardLocation: address,
     price: homes[0].price, budgetPriceInLakh: data.budgetPriceInLakh, cardPosition: data.cardPosition,
     contact: { label: 'Enquire on WhatsApp', href: enquiryUrl(title) },
     sections: [
-      { title: category === 'villas' ? 'Luxury villas' : 'High-rise residences', sub: developer,
+      { title: data.heading ?? (category === 'villas' ? 'Luxury villas' : 'High-rise residences'), sub: developer,
         text: data.overview, ...visual, features: [address, ...types], next: 'Explore amenities' },
       ...(data.gallery || []).map((file, i) => ({ title, label: title + ' · ' + (i + 1),
         text: data.overview, image: imageBase + file + '.png', next: 'Explore amenities' })),

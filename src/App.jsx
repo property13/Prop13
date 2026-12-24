@@ -1,16 +1,11 @@
-import { galleryPhoto } from './galleryImages'
-import { residenceCollections } from './residenceCollections'
-import { golfData, golfProject } from './golfCourseExtension'
-import { golfCourseRoadData, golfCourseRoadProject } from './golfCourseRoad'
-import { golfEvidence, golfInventoryGroups } from './golfInventory'
-import { matchesProject, nameMatches, normalizeProject, projectFilterOptions } from './propertyFilters'
-import ProjectFilters from './ProjectFilters'
-import { emerelleDetails, emperor, newResidences, residentialProject } from './residentialProjects'
-import { delphineDetails, oliveGreens, vrikshya, westerlies, diplomaticGreens } from './expresswayProjects'
-import ProjectDetail from './ProjectDetail'
-import { waterside } from './waterside'
-import { imperialGardens } from './imperialGardens'
-import { lazy, Suspense, useState, useEffect, useRef, useId, useCallback } from 'react';
+import AboutPage from './AboutPage';
+import { nameMatches } from './propertyFilters'
+import { imageAttributes, imageFallback } from './imageAttributes'
+import homeMedia from './homeMedia.json'
+import { useProjectNavigation } from './useProjectNavigation'
+import { HERO_IMG, PROJECT_CATEGORIES, SHOWCASE_PROJECTS } from './showcaseProjects'
+import { WHATSAPP, WA_URL, projectEnquiryUrl } from './propertyContact'
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useCallback } from 'react';
 import {
   motion,
   AnimatePresence,
@@ -23,7 +18,16 @@ import {
   useMotionValue,
   animate as runAnimation,
 } from 'framer-motion';
-import PropertyEnquiry, { usePropertyAccess } from './PropertyEnquiry.jsx';
+import { usePropertyAccess } from './usePropertyAccess.js';
+import { useProjectCatalogue } from './useProjectCatalogue.js';
+
+const responsiveImage = (source, sizes, options) => imageAttributes(homeMedia, source, sizes, options);
+const ProjectsView = lazy(() => import('./ProjectListings.jsx'));
+const ProjectDetail = lazy(() => import('./ProjectDetail.jsx'));
+const PropertyEnquiry = lazy(() => import('./PropertyEnquiry.jsx'));
+const LOGO = '/logo.png';
+const HERO_VIDEO = '/media-optimized/hero-1080-eb47437a50db.mp4';
+const HERO_VIDEO_MOBILE = '/media-optimized/hero-540-55578ea059c5.mp4';
 
 const MinimalEarthCanvas = lazy(() => import('./MinimalEarthCanvas.jsx'));
 const IPhoneModel = lazy(() => import('./IPhoneModel.jsx'));
@@ -31,17 +35,6 @@ const SHOWCASE_HOLD_VH = 75;
 const SOCIAL_SCROLL_VH = 110;
 
 /* ================= 1. CONSTANTS ================= */
-const HERO_IMG = '/properties/shared/shared-living-room/shared-living-room-hero.png';
-const HERO_VIDEO = '/Website-Landscape.mp4';
-const LOGO = '/logo.png';
-const EXP_IMG = '/properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-legacy-cover.png';
-const ALI_IMG = '/properties/alibaug/alibaug-estates/alibaug-estates-cover.png';
-const DEL_IMG = '/properties/delhi/delhi-skyline/delhi-skyline-cover.png';
-const MUM_IMG = '/properties/mumbai/dlf-luxury-apartments/dlf-luxury-apartments-cover.png';
-
-const USE_EXTRA_HERO_FILES = false;
-const HERO_POSTER = USE_EXTRA_HERO_FILES ? '/hero-poster.jpg' : HERO_IMG;
-const HERO_VIDEO_MOBILE = USE_EXTRA_HERO_FILES ? '/Website-Portrait.mp4' : HERO_VIDEO;
 
 const BG = '#000000';
 const CREAM = '#ffffff';
@@ -60,7 +53,6 @@ const STATEMENT_REST =
 
 const INSTAGRAM = 'propertygallery13';
 const LINKEDIN = 'linkedin.com/in/harpreet-singh-ghulati-64535234';
-const WHATSAPP = '+91 8851678180';
 const EMAIL = 'info@propertygallery.com';
 const YOUTUBE = 'Property Gallery Vlogs';
 const YOUTUBE_URL = 'https://www.youtube.com/@PropertyGalleryVlogs';
@@ -78,13 +70,6 @@ const ABOUT = {
   phoneHeight: 'clamp(320px, calc(var(--vh) * 72), 720px)',
   columns: '1.2fr 0.8fr',
 };
-
-const WA_URL = `https://wa.me/${WHATSAPP.replace(/[^0-9]/g, '')}`;
-
-function projectEnquiryUrl(title) {
-  const message = `Hi Property Gallery, I'm interested in ${title}. Could you share more details about pricing, availability, and how to schedule a site visit? Thank you!`;
-  return `${WA_URL}?text=${encodeURIComponent(message)}`;
-}
 
 const CONTACTS = [
   { icon: 'ig', name: 'Instagram', label: INSTAGRAM, short: INSTAGRAM, href: `https://instagram.com/${INSTAGRAM}` },
@@ -125,6 +110,8 @@ const IMG_ZOOM_DUR = 2.6;
 const STMT_VH = 340;
 const STMT_BASE_VH = 140;
 const MOBILE_HEADER_HEIGHT = 68;
+const MENU_ITEMS = ['Projects', 'About', 'Contact'];
+const EMPTY_FILTERS = Object.freeze({});
 const MOBILE_ZOOM_END = 0.79;
 const MOBILE_ZOOM_SPRING = { stiffness: 60, damping: 28, mass: 0.6 };
 const TURN_VH = 45;
@@ -136,8 +123,6 @@ const FONT_VW = 6.3;
 const FONT_VW_MOBILE = 6.4;
 const START_LEFT = 12.1;
 const START_RIGHT = 55.5;
-const START_LEFT_MOBILE = 12.0;
-const START_RIGHT_MOBILE = 83.0;
 const NAV_FONT = 16;
 const NAV_GAP = 'clamp(32px, 3vw, 48px)';
 
@@ -165,13 +150,59 @@ function useIsMobile() {
 }
 
 function usePageVisible() {
-  const [visible, setVisible] = useState(() => document.visibilityState === 'visible');
+  const [visible, setVisible] = useState(() => typeof document !== 'undefined' && document.visibilityState === 'visible');
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', update);
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
   return visible;
+}
+
+function HeroMedia({ stage, isMobile, reducedMotion, pageVisible, progress }) {
+  const video = useRef(null);
+  const [posterLoaded, setPosterLoaded] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const videoSource = stage >= 2 && posterLoaded && !reducedMotion
+    ? (isMobile ? HERO_VIDEO_MOBILE : HERO_VIDEO) : undefined;
+
+  useEffect(() => {
+    const element = video.current;
+    if (!element || !videoSource || !pageVisible) return;
+    let wasVisible;
+    const update = (position) => {
+      const visible = position < 1;
+      if (visible === wasVisible) return;
+      wasVisible = visible;
+      if (visible) element.play().catch(() => {});
+      else element.pause();
+    };
+    const onTouch = () => { if (progress.get() < 1) element.play().catch(() => {}); };
+    update(progress.get());
+    const unsubscribe = progress.on('change', update);
+    window.addEventListener('touchstart', onTouch, { once: true, passive: true });
+    return () => {
+      unsubscribe();
+      element.pause();
+      window.removeEventListener('touchstart', onTouch);
+    };
+  }, [pageVisible, progress, videoSource]);
+
+  const fill = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
+  return (
+    <motion.div style={{ position: 'absolute', inset: 0 }}
+      initial={{ scale: reducedMotion ? 1 : 1.25 }} animate={{ scale: stage >= 2 ? 1 : 1.25 }}
+      transition={{ duration: reducedMotion ? 0 : IMG_ZOOM_DUR, delay: stage >= 2 && !reducedMotion ? IMG_DELAY : 0, ease: outExpo }}>
+      <img {...responsiveImage(HERO_IMG, '100vw')} fetchPriority="high" alt="" decoding="async"
+        onLoad={() => setPosterLoaded(true)}
+        onError={event => { imageFallback(event, HERO_IMG); setPosterLoaded(true); }} style={fill} />
+      {videoSource && (
+        <video ref={video} src={videoSource} muted loop playsInline preload="none"
+          aria-hidden="true" onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)}
+          style={{ ...fill, opacity: playing ? 1 : 0, transition: 'opacity .18s ease' }} />
+      )}
+    </motion.div>
+  );
 }
 
 function Icon({ name, size = 34 }) {
@@ -670,7 +701,8 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
 
         <motion.div style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: fadeOut, pointerEvents: 'none' }}>
           <motion.img
-            src={`${import.meta.env.BASE_URL}owner-property-gallery.png`}
+            {...responsiveImage('/owner-property-gallery.png', '(max-width: 799px) 180px, 400px')}
+            onError={event => imageFallback(event, '/owner-property-gallery.png')}
             alt="" loading="lazy" decoding="async" draggable={false}
             initial={false}
             animate={{ x: showFounder ? (small ? '160%' : '175%') : 0,
@@ -729,12 +761,12 @@ function Phone({ small, progress, center, expansion, landscapeGrowth, settle, en
                 <div ref={displayRef} style={{ position: 'relative', width: '100%', height: '100%', borderRadius: '15% / 6.9%', overflow: 'hidden', isolation: 'isolate', background: '#141416' }}>
                   {showScreenVideo && <video
                     ref={screenVideoRef}
-                    src={`${import.meta.env.BASE_URL}ownervideo4.mp4`}
+                    src="/media-optimized/owner-720-99937ea071c0.mp4"
                     muted
                     loop
                     playsInline
                     preload="none"
-                    style={{ position: 'absolute', top: '-3%', left: 0, display: 'block', width: '100%', height: '103%', objectFit: 'fill', pointerEvents: 'none' }}
+                    style={{ position: 'absolute', top: '-3%', left: 0, display: 'block', width: '100%', height: '103%', objectFit: 'cover', pointerEvents: 'none' }}
                   />}
                   <div
                     aria-hidden="true"
@@ -808,36 +840,21 @@ const EARTH_STOPS = [
 ];
 const EARTH_MILESTONES=[.115,.195,.275,.355,.445,.535,.625,.705,.775,.97];
 const DEVELOPER_LOGOS = [
-  { name: 'Godrej Properties', file: 'Godrej-properties(1).png', zoom: true, wide: true },
-  { region: 'Dubai', name: 'DAMAC', file: 'damac(2).png', zoom: true },
-  { name: 'M3M', file: 'm3m(2).png', zoom: true },
-  { region: 'Dubai', name: 'Binghatti', file: 'binghatti(1).png', zoom: true },
-  { region: 'Dubai', name: 'Emaar', file: 'Emaar(2).png', zoom: true, wide: true },
+  { name: 'Godrej Properties', file: 'Godrej-properties.png', zoom: true, wide: true },
+  { region: 'Dubai', name: 'DAMAC', file: 'damac.png', zoom: true },
+  { name: 'M3M', file: 'm3m.png', zoom: true },
+  { region: 'Dubai', name: 'Binghatti', file: 'binghatti.png', zoom: true },
+  { region: 'Dubai', name: 'Emaar', file: 'Emaar.png', zoom: true, wide: true },
   { region: 'Dubai', name: 'Imtiaz Developments', file: 'Imtiaz.png' },
-  { region: 'Dubai', name: 'Sobha Realty', file: 'Sobha_Realty(1).png', zoom: true },
-  { name: 'DLF', file: 'DLF_Logo(1).png', zoom: true },
+  { region: 'Dubai', name: 'Sobha Realty', file: 'Sobha_Realty.png', zoom: true },
+  { name: 'DLF', file: 'DLF_Logo.png', zoom: true },
   { name: 'Hero Realty', file: 'Hero-Reality.png' },
   { name: 'Experion', file: 'Experion.png', zoom: true, wide: true },
-  { name: 'Ganga Realty', file: 'g_Logo(1).png', zoom: true, wide: true },
-  { name: 'Birla Estates', file: 'birla-estates(1).png', zoom: true, wide: true },
-  { name: 'Krisumi', file: 'krisumi(1).png', zoom: true, wide: true },
+  { name: 'Ganga Realty', file: 'g_Logo.png', zoom: true, wide: true },
+  { name: 'Birla Estates', file: 'birla-estates.png', zoom: true, wide: true },
+  { name: 'Krisumi', file: 'krisumi.png', zoom: true, wide: true },
   { name: 'Reach', file: 'Reach.png', wide: true, zoom: true, },
 ];
-
-function developerLogoSources(file) {
-  const filenameWithoutCopyNumber = file.replace(/\s*\(\d+\)(?=\.png$)/i, '');
-  return [...new Set([file, filenameWithoutCopyNumber])].flatMap((filename) =>
-    ['Logos/', 'logos/', ''].map((folder) =>
-      `${import.meta.env.BASE_URL}${folder}${encodeURIComponent(filename)}`
-    )
-  );
-}
-
-function tryNextDeveloperLogo(event, sources) {
-  const image = event.currentTarget;
-  const next = sources[sources.indexOf(image.getAttribute('src')) + 1];
-  if (next) image.setAttribute('src', next);
-}
 
 function DeveloperLogoSlider() {
   return (
@@ -910,8 +927,7 @@ function DeveloperLogoSlider() {
                     {logos.map(({ name, file, wide, invert, zoom, light }) => (
                       <div key={file} className="pg-logo-item" data-light={light}>
                         <span className="pg-logo-mark" data-wide={wide}>
-                          <img src={developerLogoSources(file)[0]}
-                            onError={(event) => tryNextDeveloperLogo(event, developerLogoSources(file))}
+                          <img src={import.meta.env.BASE_URL + 'Logos/' + file}
                             alt={copy === 0 ? name : ''} data-invert={invert} data-zoom={zoom} decoding="async" />
                         </span>
                       </div>
@@ -1149,137 +1165,6 @@ function Footer({ isMobile, footerRef, onProjects, onAbout, pageVisible }) {
     </footer>
   );
 }
-
-const PROJECTS = [
-  {
-    id: 'experion',
-    category: 'high-rise',
-    title: 'Experion Emerelle Reserve',
-    subtitle: 'Experion Developers · Sector 88A, Gurgaon',
-    price: '₹3.50 Cr Onwards',
-    specs: '3, 3.5 & 4 BHK Luxury Apartments',
-    configurations: ['3 BHK', '3.5 BHK', '4 BHK'].map(type => ({ type })),
-    desc: 'Premium high-rise living with world-class architecture, expansive green landscapes, and elite connectivity in Sector 88A Gurgaon.',
-    image: EXP_IMG,
-    tag: 'Ready To Move',
-    sections: [
-      {
-        title: 'Experion Emerelle Reserve',
-        sub: 'Sector 88A Gurgaon · Luxury Living',
-        text: 'Experience unmatched sophistication with expansive green views, ultra-modern amenities, and bespoke architectural mastery designed for elite lifestyles.',
-        image: '/properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-entrance.jpg',
-      },
-      {
-        group: 'Architecture', title: 'Grand Architecture',
-        sub: 'Iconic Towers & Facade',
-        text: 'Striking geometric design and high-rise structural brilliance that commands the Sector 88A skyline with effortless elegance.',
-        image: '/properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-playroom.jpg',
-      },
-      {
-        group: 'Amenities', title: 'World-Class Amenities',
-        sub: 'Clubhouse, Pools & Wellness',
-        text: 'Equipped with Olympic-length swimming pools, state-of-the-art gymnasiums, sports arenas, and dedicated yoga sanctuaries.',
-        image: EXP_IMG,
-      },
-    ],
-  },
-  {
-    id: 'alibaug',
-    category: 'villas',
-    title: 'Alibaug Estates',
-    subtitle: 'Resort Living · Alibaug, Maharashtra',
-    price: '₹5.20 Cr Onwards',
-    specs: 'Luxury Villas & Convention Centre',
-    desc: 'A sprawling convention centre spread across 1,50,000 sq. ft. equipped with exotic resort-style pools, sunken bars, and themed spas.',
-    image: ALI_IMG,
-    tag: 'Ready To Move',
-    sections: [
-      {
-        title: 'Alibaug Estates',
-        sub: 'Coastal Resort Living',
-        text: 'Sprawling convention spaces and private resort villas surrounded by serene coastal greens and bespoke water features.',
-        image: ALI_IMG,
-      },
-      {
-        group: 'Amenities', title: 'Private Lagoon & Pools',
-        sub: 'Exotic Water Features',
-        text: 'Sunken bars, infinity pools, and tropical landscaping crafted to offer a permanent vacation vibe.',
-        image: HERO_IMG,
-      },
-    ],
-  },
-  {
-    id: 'delhi',
-    category: 'high-rise',
-    title: 'Delhi Skyline',
-    subtitle: 'Metropolitan · Central Delhi NCR',
-    price: '₹4.80 Cr Onwards',
-    specs: 'Penthouses & High-Rise Apartments',
-    desc: 'High-rise architectural masterpieces featuring striking geometric design, elite urban convenience, and panoramic views in the capital.',
-    image: DEL_IMG,
-    tag: 'Rera Approved',
-    sections: [
-      {
-        title: 'Delhi Skyline',
-        sub: 'Capital Metropolitan Living',
-        text: 'Uncompromised luxury right in the heart of Delhi NCR with seamless connectivity and breathtaking panoramic views.',
-        image: DEL_IMG,
-      },
-      {
-        group: 'Interiors', title: 'Elite Urban Interiors',
-        sub: 'Bespoke Craftsmanship',
-        text: 'Italian marble flooring, designer fittings, and expansive balconies engineered for modern connoisseurs.',
-        image: HERO_IMG,
-      },
-    ],
-  },
-  {
-    id: 'dlf',
-    category: 'high-rise',
-    title: 'DLF Luxury Apartments',
-    subtitle: 'DLF Limited · Andheri West, Mumbai',
-    price: '₹2.90 Cr Onwards',
-    specs: '3 & 4 BHK (1,126 - 2,534 Sq. Ft.)',
-    configurations: ['3 BHK', '4 BHK'].map(type => ({ type })),
-    desc: 'Sprawling luxury residences featuring exclusive clubhouses with swimming pools, gymnasiums, and 80% dedicated open green spaces.',
-    image: MUM_IMG,
-    tag: 'Under Construction',
-    sections: [
-      {
-        title: 'DLF Luxury Apartments',
-        sub: 'Andheri West, Mumbai',
-        text: 'Sprawling luxury residences offering prime connectivity, elite clubhouses, and 80% dedicated open green spaces in Mumbai.',
-        image: MUM_IMG,
-      },
-      {
-        group: 'Amenities', title: 'Exclusive Clubhouse',
-        sub: 'Recreation & Social Spaces',
-        text: 'A vibrant community hub featuring multi-cuisine dining, indoor sports arenas, and private screening rooms.',
-        image: HERO_IMG,
-      },
-    ],
-  },
-  {
-    id: 'smart-world-sky-arc',
-    category: 'high-rise',
-    title: 'Smart World Sky Arc',
-    subtitle: 'Smart World · Sector 69, Gurugram',
-    price: 'Price on request',
-    specs: '3, 3.5 & 4.5 BHK · 2,355–3,270 sq. ft.',
-    configurations: ['3 BHK', '3.5 BHK', '4.5 BHK'].map(type => ({ type })),
-    desc: 'Luxury apartments in Sector 69, Gurugram, with a clubhouse, rooftop jogging track, and infinity pool.',
-    image: '/properties/gurugram-sector-69/smart-world-sky-arc/smart-world-sky-arc-cover.png',
-    tag: 'Under Construction',
-    sections: [
-      {
-        title: 'Smart World Sky Arc',
-        sub: 'Sector 69, Gurugram · Luxury Apartments',
-        text: 'Explore 3, 3.5 and 4.5 BHK residences near Golf Course Extension Road.',
-        image: '/properties/gurugram-sector-69/smart-world-sky-arc/smart-world-sky-arc-cover.png',
-      },
-    ],
-  },
-];
 
 const PROJECT_SLIDE_DURATION = 4000;
 
@@ -1560,8 +1445,9 @@ function ProjectCoverFlow({ onSelectCategory }) {
             <article className="pg-cover-card" key={category.id} data-position={position} aria-hidden={position > 1}>
               <div className="pg-cover-card-surface">
                 {category.image && (
-                  <img src={category.image} data-original-src={category.fallback ?? category.image}
-                    onError={tryNextShowcasePhoto} alt="" loading="lazy" decoding="async" draggable={false} />
+                  <img {...responsiveImage(category.image, '(max-width: 799px) 44vw, 32vw')}
+                    onError={event => imageFallback(event, category.fallback ?? category.image)}
+                    alt="" loading="lazy" decoding="async" draggable={false} />
                 )}
                 <div className="pg-cover-caption">
                   <h3>{category.title}</h3>
@@ -1589,70 +1475,6 @@ function ProjectCoverFlow({ onSelectCategory }) {
   );
 }
 
-const PROJECT_PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
-
-function tryNextProjectPhoto(event) {
-  const image = event.currentTarget;
-  const path = image.getAttribute('src');
-  const dot = path.lastIndexOf('.');
-  const currentExtension = path.slice(dot + 1);
-  const nextExtension = PROJECT_PHOTO_EXTENSIONS[PROJECT_PHOTO_EXTENSIONS.indexOf(currentExtension) + 1];
-  if (nextExtension) image.src = `${path.slice(0, dot)}.${nextExtension}`;
-}
-
-const ADDITIONAL_PROPERTIES = [
-  {
-    id: 'central-park-delphine',
-    category: 'high-rise',
-    photos: ['courtyard', 'bedroom', 'living-room'],
-    photoLocation: 'dwarka-expressway',
-    title: 'Central Park Delphine',
-    subtitle: 'Central Park · Sector 104, Dwarka Expressway',
-    tag: 'Ready To Move',
-    specs: '4,242–4,281 sq. ft.',
-    desc: 'Luxury apartments by Central Park in Sector 104, Gurugram, along Dwarka Expressway.',
-  },
-  {
-    id: 'dlf-the-camellias',
-    category: 'high-rise',
-    photos: ['cover', 'lobby', 'aerial'],
-    photoLocation: 'golf-course-road',
-    title: 'DLF The Camellias',
-    subtitle: 'DLF · Golf Course Road, Gurugram',
-    tag: 'Ready To Move',
-    specs: '7,000–16,000 sq. ft.',
-    desc: 'Luxury apartments by DLF on Golf Course Road in Gurugram.',
-  },
-  {
-    id: 'unity-the-amaryllis-versace',
-    category: 'high-rise',
-    photos: ['cover', 'terrace', 'exterior-01'],
-    photoLocation: 'delhi',
-    title: 'Unity The Amaryllis Versace',
-    subtitle: 'Unity Group · Karol Bagh, New Delhi',
-    tag: 'Ready To Move',
-    specs: '5,800–7,171 sq. ft.',
-    desc: 'Luxury apartments by Unity Group in Karol Bagh, New Delhi, with interiors designed in collaboration with Versace Home.',
-  },
-].map(({ photos, photoLocation, ...property }) => {
-  const images = photos.map((name) => `${import.meta.env.BASE_URL}properties/${photoLocation}/${property.id}/${property.id}-${name}.png`);
-  const sections = [
-    { title: 'Property Overview', sub: property.tag, text: `Luxury apartments · ${property.specs}` },
-    { group: 'Gallery', title: 'Property Gallery', sub: property.title, text: property.subtitle },
-    { group: 'Gallery', title: 'Gallery', sub: property.title, text: property.desc },
-  ];
-
-  return {
-    ...property,
-    image: images[0],
-    sections: sections.map((section, index) => ({
-      ...section,
-      image: images[index],
-      onImageError: tryNextProjectPhoto,
-    })),
-  };
-});
-
 function FeaturedProjects({ isMobile, onSelectCategory, style }) {
   const headingId = useId();
   return (
@@ -1668,26 +1490,6 @@ function FeaturedProjects({ isMobile, onSelectCategory, style }) {
   );
 }
 
-const SHOWCASE_IMAGE_NAMES = {
-  experion: 'properties/dwarka-expressway/experion-emerelle-reserve/experion-emerelle-reserve-showcase',
-  alibaug: 'properties/alibaug/alibaug-estates/alibaug-estates-showcase',
-  delhi: 'properties/delhi/delhi-skyline/delhi-skyline-showcase',
-  dlf: 'properties/mumbai/dlf-luxury-apartments/dlf-luxury-apartments-showcase',
-};
-
-const SHOWCASE_PROJECTS = PROJECTS.slice(0, 4).map((project) => ({
-  ...project,
-  showcaseImage: `${import.meta.env.BASE_URL}${SHOWCASE_IMAGE_NAMES[project.id]}.${PROJECT_PHOTO_EXTENSIONS[0]}`,
-}));
-
-function tryNextShowcasePhoto(event) {
-  const image = event.currentTarget;
-  const original = image.dataset.originalSrc;
-  const current = image.getAttribute('src');
-  if (current === original) return;
-  tryNextProjectPhoto(event);
-  if (image.getAttribute('src') === current) image.src = original;
-}
 const SHOWCASE_ROTATION_MS = 2500;
 
 function RollingNavLabel({ children }) {
@@ -1980,8 +1782,8 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
       }}
     >
       <AnimatePresence initial={false}>
-        <motion.img key={project.id} src={project.showcaseImage} data-original-src={project.image}
-          onError={tryNextShowcasePhoto} alt="" decoding="async"
+        <motion.img key={project.id} {...responsiveImage(project.showcaseImage, '100vw')}
+          onError={event => imageFallback(event, project.image)} alt="" decoding="async"
           initial={animated
             ? {
               opacity: isMobile ? .55 : 1, scale: isMobile ? 1.12 : 1,
@@ -2086,8 +1888,8 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
                     position: 'relative', padding: 0, overflow: 'hidden', borderRadius: 8, background: BG, cursor: 'pointer',
                     border: '2px solid rgba(255,255,255,.3)',
                   }}>
-                  <img src={item.showcaseImage} data-original-src={item.image}
-                    onError={tryNextShowcasePhoto} alt="" loading="lazy" decoding="async"
+                  <img {...responsiveImage(item.showcaseImage, '(max-width: 799px) 32vw, 24vw', { small: true })}
+                    onError={event => imageFallback(event, item.image)} alt="" loading="lazy" decoding="async"
                     style={{ display: 'block', width: '100%',
                       height: isMobile ? 'clamp(64px, 23vw, 120px)' : slot === 0
                         ? 'clamp(230px, 49svh, 480px)' : 'clamp(195px, 41svh, 405px)',
@@ -2120,377 +1922,6 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
   );
 }
 
-const PROJECT_CATEGORIES = [
-  { id: 'builder-floor', title: 'Builder Floor', image: SHOWCASE_PROJECTS[0].showcaseImage, fallback: EXP_IMG },
-  { id: 'high-rise', title: 'High Rise', image: MUM_IMG },
-  { id: 'plots', title: 'Plots', image: `${import.meta.env.BASE_URL}properties/shared/segments/plots-cover.jpg` },
-  { id: 'villas', title: 'Villas', image: SHOWCASE_PROJECTS[1].showcaseImage, fallback: ALI_IMG },
-  { id: 'farm-house', title: 'Farm House', image: `${import.meta.env.BASE_URL}properties/shared/segments/farm-house-cover.jpg` },
-  { id: 'commercial', title: 'Commercial', image: `${import.meta.env.BASE_URL}properties/shared/segments/commercial-cover.jpg` },
-];
-
-const DUBAI_PROPERTIES = [
-  {
-    id: 'dubai-mercedes-vision-iconic',
-    category: 'high-rise',
-    title: 'Vision Iconic at Mercedes-Benz Places',
-    subtitle: 'Binghatti · Meydan, Dubai',
-    tag: 'Under Construction',
-    image: `${import.meta.env.BASE_URL}properties/dubai/mercedes-benz-places/mercedes-benz-places-cover.png`,
-    specs: '1–5 bedroom residences',
-    configurations: Array.from({ length: 5 }, (_, i) => ({
-      type: (i + 1) + ' Bedroom',
-      useReferencePrice: i === 0,
-    })),
-    referencePrice: 'Reference 1-bedroom price: AED 2,092,500–2,307,000',
-    budgetPriceInLakh: 528,
-    desc: 'Branded residences at Mercedes-Benz Places | Binghatti City in Meydan.',
-  },
-  {
-    id: 'dubai-bugatti-residences',
-    category: 'high-rise',
-    title: 'Bugatti Residences by Binghatti',
-    subtitle: 'Business Bay, Dubai',
-    tag: 'Under Construction',
-    image: `${import.meta.env.BASE_URL}properties/dubai/bugatti-residences/bugatti-residences-cover.png`,
-    specs: '2 bedrooms · 4 bathrooms · 3,674 sq. ft.',
-    configurations: [{ type: '2 Bedroom', useReferencePrice: true, useProjectSpecs: true }],
-    referencePrice: 'Reference 2-bedroom listing: AED 14,250,888',
-    budgetPriceInLakh: 3595.5,
-    desc: 'A two-bedroom residence at Bugatti Residences in Business Bay.',
-  },
-].map((property) => ({
-  ...property,
-  sections: [{
-    title: property.title,
-    sub: property.specs,
-    text: property.referencePrice,
-    image: property.image,
-  }],
-}));
-
-const HERO_HOMES_COVER = import.meta.env.BASE_URL + 'properties/kundli/hero-homes-kundli/hero-homes-kundli-cover.jpg';
-const HERO_HOMES_AMENITIES = import.meta.env.BASE_URL + 'properties/kundli/hero-homes-kundli/hero-homes-kundli-amenities.jpg';
-const HERO_HOMES_KUNDLI = {
-  id: 'hero-homes-kundli',
-  category: 'plots',
-  title: 'Hero Homes Kundli',
-  subtitle: 'Hero Homes · Kundli, Sonipat',
-  price: 'Price on request',
-  specs: 'Residential plots',
-  desc: 'Residential plots at Swarnpath by Hero Earth in Kundli, Sonipat, Haryana.',
-  image: HERO_HOMES_COVER,
-  sections: [
-    { title: 'Hero Homes Kundli', sub: 'Residential plots · Kundli, Sonipat', text: 'Explore the plotted development at Swarnpath by Hero Earth.', image: HERO_HOMES_COVER },
-    { group: 'Amenities', title: 'Outdoor amenities', sub: 'Swarnpath by Hero Earth', text: 'The project renders show landscaped open spaces and outdoor recreation areas.', image: HERO_HOMES_AMENITIES },
-  ],
-};
-
-const cardPreviews = import.meta.glob('./properties/**/*-preview.webp', { eager: true, import: 'default' });
-
-function ListingCover({ property, preview = false }) {
-  const image = property.listingImage ?? property.image;
-  if (property.textCover && !image) return <span className="pg-type-cover">{property.title}</span>
-  const thumbnail = preview && image && cardPreviews['.' + image.replace(/\.webp$/, '-preview.webp')];
-  return <>
-    <img src={thumbnail || galleryPhoto(image)} onError={tryNextProjectPhoto} alt={property.listingReferenceLabel || property.previewLabel || ''} loading="lazy" decoding="async"
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectPosition: property.cardPosition, objectFit: property.isPlan ? 'contain' : 'cover', background: property.isPlan ? '#fff' : undefined }} />
-    {property.listingReferenceLabel && <span style={{
-      position: 'absolute', top: 10, right: 10, maxWidth: 'calc(100% - 20px)', borderRadius: 4,
-      padding: '4px 6px', background: '#fff', color: '#171717', fontSize: 10,
-    }}>{property.listingReferenceLabel}</span>}
-  </>
-}
-
-const PROJECT_CATALOG = [
-  ...PROJECTS.map(project => project.id === 'experion' ? emerelleDetails(project, projectEnquiryUrl) : project),
-  ...ADDITIONAL_PROPERTIES.map(project => project.id === 'central-park-delphine' ? delphineDetails(project) : project),
-  residentialProject(emperor, projectEnquiryUrl),
-  ...DUBAI_PROPERTIES, HERO_HOMES_KUNDLI, waterside, imperialGardens, vrikshya, oliveGreens(WA_URL),
-  ...newResidences.map(data => residentialProject(data, projectEnquiryUrl)),
-  ...residenceCollections(projectEnquiryUrl),
-  westerlies(projectEnquiryUrl),
-  diplomaticGreens(projectEnquiryUrl),
-  ...golfData.map(data => golfProject(data, projectEnquiryUrl)),
-  ...golfCourseRoadData.map(data => golfCourseRoadProject(data, projectEnquiryUrl)),
-];
-
-function MorePropertiesRow({ columns, reducedMotion, children }) {
-  const rowRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: rowRef,
-    offset: ['start 1', 'start 0.55'],
-  });
-  const staggerRaw = useTransform(scrollYProgress, [0, 1], [1, 0]);
-  const stagger = useSpring(staggerRaw, { stiffness: 120, damping: 25, mass: 0.4 });
-
-  return (
-    <motion.div ref={rowRef} className="pg-more-row" style={{
-      display: 'grid', gridTemplateColumns: 'repeat(' + columns + ', minmax(0, 1fr))', gap: 'inherit',
-      '--pg-more-stagger': reducedMotion ? 0 : stagger,
-    }}>
-      {children}
-    </motion.div>
-  );
-}
-
-const dwarkaGroups = [
-  { id: 'more', title: 'More Properties', ids: [
-    'krisumi-waterside-residences', 'emaar-imperial-gardens', 'godrej-vrikshya', 'central-park-delphine',
-    'm2k-olive-greens', 'hero-homes-the-palatial', 'sobha-altus', 'elan-the-emperor', 'godrej-meridien',
-    'sobha-international-city', 'puri-diplomatic-residences', 'smartworld-one-dxp', 'm3m-crown', 'm3m-capital',
-    'hero-homes-104', // Possession varies by tower.
-  ] },
-  { id: 'ready', title: 'Existing Ready-to-Move Projects', ids: [
-    'krisumi-waterfall-residences', 'emaar-gurgaon-greens', 'conscient-heritage-max', 'godrej-summit',
-    'ats-triumph', 'puri-emerald-bay', 'sobha-city', 'experion-the-heartsong',
-    'experion-the-westerlies', 'puri-diplomatic-greens',
-  ] },
-  { id: 'launched', title: 'Already Launched / Under-Construction Projects', ids: [
-    'max-estate-360', 'max-estate-361',
-    'krisumi-forest-reserve', 'mvn-aero-one', 'adani-the-marq', 'aipl-riviera', 'elan-the-presidential',
-    'sobha-strada', 'm3m-residences-elie-saab', 'emaar-urban-ascent', 'experion-windchants-nova',
-    'm3m-mansion', 'm3m-st-andrews',
-  ] },
-  { id: 'upcoming', title: 'Latest & Upcoming Projects (2026–2027)', ids: [] },
-];
-const launchOrder = ['lt-sector-86', 'experion'];
-// Inventory labels apply only to this grid. Keep the original catalogue objects for navigation.
-const listingNames = {
-  'lt-sector-86': 'L&T Realty Aravista',
-  'aipl-riviera': 'AIPL Riviera at Lake City',
-};
-
-const dwarkaIds = new Set(dwarkaGroups.flatMap(group => group.ids));
-const golfGroups = golfInventoryGroups(golfData.map(project => project.id));
-const propertyTypeNames = Object.fromEntries(PROJECT_CATEGORIES.map(({ id, title }) => [id, title]));
-const legacyDevelopers = {
-  dlf: 'DLF',
-  'smart-world-sky-arc': 'Smartworld',
-  'dlf-the-camellias': 'DLF',
-  'unity-the-amaryllis-versace': 'Unity Group',
-  'dubai-mercedes-vision-iconic': 'Binghatti',
-  'dubai-bugatti-residences': 'Binghatti',
-  'hero-homes-kundli': 'Hero Earth',
-  'krisumi-waterside-residences': 'Krisumi Corporation',
-  'krisumi-waterfall-residences': 'Krisumi Corporation',
-  'emaar-gurgaon-greens': 'Emaar',
-  'conscient-heritage-max': 'Conscient',
-};
-const PROJECT_INDEX = PROJECT_CATALOG.map(project => {
-  const microMarket = dwarkaIds.has(project.id) ? 'Dwarka Expressway' : project.microMarket;
-  return normalizeProject(project, {
-    location: DUBAI_PROPERTIES.includes(project) ? 'Dubai' : undefined,
-    microMarket,
-    developer: legacyDevelopers[project.id],
-    ...golfEvidence[project.id],
-    aliases: [...(golfEvidence[project.id]?.aliases ?? []), listingNames[project.id]],
-  });
-});
-const ALL_FILTER_OPTIONS = projectFilterOptions(PROJECT_INDEX, propertyTypeNames);
-
-function PropertyGrid({ properties, isMobile, reducedMotion, onOpen }) {
-  return (
-    <div style={{ display: 'grid', gap: isMobile ? 12 : 20 }}>
-      {Array.from({ length: Math.ceil(properties.length / (isMobile ? 2 : 4)) }, (_, index) => {
-        const columns = isMobile ? 2 : 4;
-        const row = properties.slice(index * columns, (index + 1) * columns);
-        return (
-          <MorePropertiesRow key={row[0].id} columns={columns} reducedMotion={reducedMotion}>
-            {row.map((property, column) => (
-            <button key={property.id} type="button" className="pg-more-property-card" onClick={(event) => {
-              const cover = event.currentTarget.querySelector('img');
-              onOpen(property, cover?.naturalWidth ? cover.getAttribute('src') : null);
-            }}
-              aria-label={`View details for ${(listingNames[property.id] ?? property.title)}`}
-              style={{
-                '--pg-column': column, position: 'relative', display: 'block', textAlign: 'left', color: CREAM,
-                background: '#141414', border: '1px solid rgba(192,192,192,.23)', borderRadius: 12,
-                height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
-                padding: 0, overflow: 'hidden', cursor: 'pointer',
-              }}>
-              <ListingCover property={property} preview />
-              <span style={{
-                position: 'absolute', inset: 'auto 0 0', background: 'linear-gradient(transparent, rgba(0,0,0,.94))',
-                display: 'block', padding: isMobile ? '56px 10px 12px' : '96px 16px 18px',
-              }}>
-                <span style={{
-                  display: 'block', fontWeight: 700, fontSize: isMobile ? 17 : 'clamp(20px, 2.25vw, 32px)',
-                  lineHeight: 1.1, overflowWrap: 'anywhere',
-                }}>
-                  {(listingNames[property.id] ?? property.title)}
-                </span>
-                <span style={{ display: 'block', marginTop: 4, fontSize: isMobile ? 10 : 14 }}>
-                  {property.cardLocation ?? (property === waterside ? property.subtitle : 'Lorem ipsum dolor sit amet.')}
-                </span>
-              </span>
-            </button>
-            ))}
-          </MorePropertiesRow>
-        );
-      })}
-    </div>
-  );
-}
-
-function AllProjectsView({ isMobile, onOpen, filters, onFiltersChange }) {
-  const reveal = useMotionValue(1);
-  const listingsRef = useRef(null);
-  const reducedMotion = useReducedMotion();
-  const listingSection = { scrollMarginTop: 96, maxWidth: 1760, margin: '64px auto 0', padding: isMobile ? '0 4vw' : '0 2vw' };
-  const sectionHeading = { fontFamily: sans, fontSize: isMobile ? 'clamp(23px, 6.4vw, 30px)' : 42, fontWeight: 400, margin: 0 };
-  const locationHeading = { ...sectionHeading, fontSize: isMobile ? 18 : 28, marginBottom: isMobile ? 12 : 20 };
-  const gridProps = { isMobile, reducedMotion, onOpen };
-  const properties = PROJECT_INDEX.filter(entry => matchesProject(entry, filters)).map(entry => entry.project);
-  const byId = new Map(properties.map(property => [property.id, property]));
-  function takeProjects(ids) {
-    return ids.flatMap(id => {
-      const project = byId.get(id);
-      if (!project) return [];
-      byId.delete(id);
-      return [project];
-    });
-  }
-  const launches = takeProjects(launchOrder);
-  const dwarka = dwarkaGroups.map(({ id, title, ids }) => ({
-    id, title, projects: takeProjects(ids),
-  })).filter(group => group.projects.length);
-  const golf = golfGroups.map(({ id, title, ids }) => ({
-    id, title, projects: takeProjects(ids),
-  })).filter(group => group.projects.length);
-  const golfCourseRoad = takeProjects(golfCourseRoadData.map(project => project.id));
-  const other = [...byId.values()];
-  return (
-    <main style={{
-      position: 'relative', zIndex: 10, background: BG, color: CREAM,
-      minHeight: V(100), paddingBottom: isMobile ? 64 : 96,
-    }}>
-      <style>{`
-        .pg-more-property-card {
-          translate: 0 calc(var(--pg-more-stagger, 0) * var(--pg-column, 0) * clamp(20px, 4vw, 55px));
-        }
-      `}</style>
-      <div style={{ position: 'relative', height: '100svh' }}>
-        <ProjectShowcaseReveal
-          reveal={reveal}
-          isMobile={isMobile}
-          enabled
-          onExplore={() => listingsRef.current?.scrollIntoView({ behavior: 'smooth' })}
-        />
-      </div>
-
-      <section ref={listingsRef} aria-labelledby="properties-heading" style={listingSection}>
-        <h2 id="properties-heading" style={{ ...sectionHeading, marginBottom: 20 }}>More Properties</h2>
-        <ProjectFilters filters={filters} onChange={onFiltersChange} options={ALL_FILTER_OPTIONS}
-          count={properties.length} total={PROJECT_INDEX.length} />
-        {properties.length === 0 && <p role="status">No properties match these filters.</p>}
-        {other.length > 0 && <PropertyGrid properties={other} {...gridProps} />}
-      </section>
-      {dwarka.length > 0 && (
-        <section aria-labelledby="dwarka-heading" style={listingSection}>
-          <h2 id="dwarka-heading" style={{ ...sectionHeading, marginBottom: 24 }}>Dwarka Expressway</h2>
-          {dwarka.map(({ id, title, projects }, index) => id === 'more' ? (
-            <PropertyGrid key={id} properties={projects} {...gridProps} />
-          ) : (
-            <section key={id} aria-labelledby={id + '-heading'} style={{ marginTop: index ? 48 : 0 }}>
-              <h3 id={id + '-heading'} style={locationHeading}>{title}</h3>
-              <PropertyGrid properties={projects} {...gridProps} />
-            </section>
-          ))}
-        </section>
-      )}
-      {golf.length > 0 && (
-        <section aria-labelledby="golf-heading" style={{ ...listingSection, marginTop: 0, display: 'flow-root' }}>
-          <h2 id="golf-heading" style={{ ...sectionHeading, marginTop: 30, marginBottom: 24 }}>Golf Course Extension Road</h2>
-          {golf.map(({ id, title, projects }, index) => (
-            <section key={id} aria-labelledby={'golf-' + id + '-heading'} style={{ marginTop: index ? 48 : 0 }}>
-              <h3 id={'golf-' + id + '-heading'} style={locationHeading}>
-                {title} <small style={{ fontSize: '0.65em', opacity: .7 }}>({projects.length})</small>
-              </h3>
-              <PropertyGrid properties={projects} {...gridProps} />
-            </section>
-          ))}
-        </section>
-      )}
-      {golfCourseRoad.length > 0 && (
-        <section aria-labelledby="golf-course-road-heading" style={listingSection}>
-          <h2 id="golf-course-road-heading" style={{ ...sectionHeading, marginBottom: 24 }}>Golf Course Road</h2>
-          <PropertyGrid properties={golfCourseRoad} {...gridProps} />
-        </section>
-      )}
-      {launches.length > 0 && (
-        <section aria-labelledby="launches-heading" style={listingSection}>
-          <h2 id="launches-heading" style={{ ...sectionHeading, marginBottom: 24 }}>New Launches</h2>
-          <PropertyGrid properties={launches} {...gridProps} />
-        </section>
-      )}
-    </main>
-  );
-}
-
-function ProjectsView({ isMobile, onOpen, categoryId, onBackToCategories, filters, onFiltersChange }) {
-  const category = PROJECT_CATEGORIES.find(({ id }) => id === categoryId);
-  if (!category) return <AllProjectsView isMobile={isMobile} onOpen={onOpen} filters={filters} onFiltersChange={onFiltersChange} />;
-  const entries = PROJECT_INDEX.filter(entry => entry.propertyTypes.includes(category.id));
-  const properties = entries.filter(entry => matchesProject(entry, { ...filters, type: category.id })).map(entry => entry.project);
-
-  return (
-    <main style={{
-      position: 'relative', zIndex: 10, background: BG, color: CREAM,
-      minHeight: V(100), padding: isMobile ? '100px 0 64px' : '140px 0 96px',
-    }}>
-      <section aria-labelledby="properties-heading" style={{ maxWidth: 1520, margin: 'auto', padding: '0 6vw' }}>
-        {category && <button type="button" onClick={onBackToCategories}
-          style={{ background: 'transparent', color: CREAM, border: '1px solid currentColor', borderRadius: 6, padding: '8px 12px', cursor: 'pointer' }}>
-          ← Back to Categories
-        </button>}
-        <h1 id="properties-heading"
-          style={{ fontFamily: sans, fontSize: isMobile ? 32 : 52, fontWeight: 400, margin: '0 0 24px' }}>
-          {category?.title ?? 'All Projects'}
-        </h1>
-        <ProjectFilters filters={filters} onChange={onFiltersChange} options={projectFilterOptions(entries, propertyTypeNames)}
-          count={properties.length} total={entries.length} fixedType />
-        {properties.length === 0 && <p role="status">No properties match these filters.</p>}
-        <div style={{
-          display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
-          gap: isMobile ? 12 : 20,
-        }}>
-          {properties.map((property) => (
-            <button key={property.id} type="button" onClick={(event) => {
-              const cover = event.currentTarget.querySelector('img');
-              onOpen(property, cover?.naturalWidth ? cover.getAttribute('src') : null);
-            }}
-              aria-label={`View details for ${property.title}`}
-              style={{
-                position: 'relative', display: 'block', textAlign: 'left', color: CREAM,
-                background: '#141414', border: '1px solid rgba(192,192,192,.23)', borderRadius: 12,
-                height: isMobile ? 'clamp(225px, 59vw, 320px)' : 'clamp(300px, 32vw, 480px)',
-                padding: 0, overflow: 'hidden', cursor: 'pointer',
-              }}>
-              <ListingCover property={property} />
-              <span style={{ position: 'absolute', background: '#ffffff', color: '#111', borderRadius: 20, padding: '5px 9px', fontWeight: 700, top: isMobile ? 8 : 12, left: isMobile ? 8 : 12, fontSize: isMobile ? 8 : 10 }}>
-                {property.tag}
-              </span>
-              <span style={{
-                position: 'absolute', inset: 'auto 0 0', background: 'linear-gradient(transparent, rgba(0,0,0,.92))',
-                display: 'block', padding: isMobile ? '56px 10px 12px' : '96px 16px 18px',
-              }}>
-                <span style={{
-                  display: 'block', fontWeight: 700, fontSize: isMobile ? 17 : 'clamp(20px, 2.25vw, 32px)',
-                  lineHeight: 1.1, overflowWrap: 'anywhere', marginBottom: 6,
-                }}>
-                  {property.title}
-                </span>
-                <span style={{ display: 'block', fontSize: isMobile ? 11 : 13 }}>{property.subtitle}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-    </main>
-  );
-}
-
 function PropertySearch({ onOpen }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -2499,7 +1930,10 @@ function PropertySearch({ onOpen }) {
   const input = useRef(null);
   const panelId = useId();
   const hasQuery = Boolean(query.trim());
-  const results = hasQuery ? PROJECT_INDEX.filter(entry => nameMatches(entry, query)).map(entry => entry.project) : [];
+  const catalogue = useProjectCatalogue(open);
+  const results = useMemo(() => hasQuery
+    ? catalogue?.catalogue?.PROJECT_INDEX.filter(entry => nameMatches(entry, query)).map(entry => entry.project) ?? []
+    : [], [catalogue, hasQuery, query]);
 
   useEffect(() => {
     if (!open) return;
@@ -2574,7 +2008,8 @@ function PropertySearch({ onOpen }) {
             style={{ width: 44, height: 44, background: 'none', color: 'inherit', border: 0, fontSize: 24, cursor: 'pointer' }}>×</button>
           {hasQuery && <div className="pg-search-results">
           <div aria-live="polite" role="status" style={{ padding: '9px 4px 3px', fontSize: 13 }}>
-            {results.length ? `${results.length} found` : 'No matching properties.'}
+            {!catalogue ? 'Loading properties…' : catalogue.error ? 'Property search is unavailable.' :
+              results.length ? `${results.length} found` : 'No matching properties.'}
           </div>
           {results.length > 0 && (
             <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0', maxHeight: 'min(48vh, 320px)', overflowY: 'auto' }}>
@@ -2600,21 +2035,24 @@ export default function App() {
   const isMobile = useIsMobile();
   const reducedMotion = useReducedMotion();
   const pageVisible = usePageVisible();
-  const [stage, setStage] = useState(0);
+  const [introStage, setStage] = useState(0);
+  const stage = reducedMotion ? 2 : introStage;
   const [ready, setReady] = useState(false);
-  const [projectsOpen, setProjectsOpen] = useState(false);
-  const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess();
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [projectCategory, setProjectCategory] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dismissOverlays = useCallback(() => { setEnquiryOpen(false); setMenuOpen(false); }, []);
+  const [{ projectsOpen, aboutOpen, categoryId: projectCategory, projectId, scroll }, navigateProjectView] = useProjectNavigation(dismissOverlays);
+  const innerPage = projectsOpen || aboutOpen;
+  const catalogue = useProjectCatalogue(Boolean(projectId));
+  const selectedProject = projectId ? catalogue?.catalogue?.PROJECT_CATALOG.find(({ id }) => id === projectId) : null;
+  const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess(Boolean(selectedProject));
   const [projectFiltersByView, setProjectFiltersByView] = useState({});
   const filterScope = projectCategory ?? 'all';
-  const [selectedProject, setSelectedProject] = useState(null);
-  const landingActive = pageVisible && !projectsOpen;
+  const landingActive = pageVisible && !innerPage;
 
   const stmtRef = useRef(null);
   const phoneScrollRef = useRef(null);
   const footerRef = useRef(null);
-  const heroVideoRef = useRef(null);
   const propRef = useRef(null);
   const galRef = useRef(null);
   const [startPos, setStartPos] = useState(null);
@@ -2635,53 +2073,14 @@ export default function App() {
   const stmtVh = STMT_VH + turnVh;
   const stmtA = STMT_BASE_VH / (stmtVh - 100);
 
-  useEffect(() => {
-    const restoreView = (state) => {
-      const view = state?.propertyGallery;
-      const project = PROJECT_CATALOG.find(({ id }) => id === view?.projectId)
-        ?? null;
-      const canRestore = Boolean(view?.projectsOpen);
-      setProjectsOpen(canRestore);
-      setSelectedProject(canRestore ? project : null);
-      setProjectCategory(canRestore ? view?.categoryId ?? null : null);
-    };
-    const onPopState = (event) => {
-      setEnquiryOpen(false);
-      restoreView(event.state);
-    };
-    restoreView(window.history.state);
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const navigateProjectView = (showProjects, project = null, categoryId = showProjects && project ? projectCategory : null) => {
-    const { history } = window;
-    const current = history.state?.propertyGallery;
-    const projectId = project?.id ?? null;
-    if (Boolean(current?.projectsOpen) !== showProjects || (current?.projectId ?? null) !== projectId || (current?.categoryId ?? null) !== categoryId) {
-      history.pushState({
-        ...history.state,
-        propertyGallery: {
-          projectsOpen: showProjects,
-          projectId,
-          categoryId,
-          fromProjects: showProjects && Boolean(project) && projectsOpen && !selectedProject,
-        },
-      }, '');
-    }
-    setProjectsOpen(showProjects);
-    setProjectCategory(categoryId);
-    setSelectedProject(project);
-  };
-
   const openProjectCategory = (categoryId) => {
     navigateProjectView(true, null, categoryId);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
   };
-  const goFeaturedProjects = () => {
+  const goFeaturedProjects = useCallback(() => {
     navigateProjectView(false);
     requestAnimationFrame(() => document.getElementById('featured-projects')?.scrollIntoView());
-  };
+  }, [navigateProjectView]);
   const goProjects = () => {
     navigateProjectView(true);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
@@ -2693,10 +2092,13 @@ export default function App() {
     }
     goProjects();
   };
-  const openProject = (project) => {
-    navigateProjectView(true, project);
+  const openProject = useCallback((project) => {
+    navigateProjectView(true, project.id, projectCategory);
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  };
+  }, [navigateProjectView, projectCategory]);
+  const updateFilters = useCallback(filters => {
+    setProjectFiltersByView(previous => ({ ...previous, [filterScope]: filters }));
+  }, [filterScope]);
   const goFooter = () => {
     const scrollToFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
     if (!selectedProject) return scrollToFooter();
@@ -2704,15 +2106,8 @@ export default function App() {
     requestAnimationFrame(scrollToFooter);
   };
   const goAbout = () => {
-    navigateProjectView(false);
-    setTimeout(() => {
-      const el = stmtRef.current;
-      if (!el) return;
-      const stageH = el.children[1]?.offsetHeight || window.innerHeight;
-      const animationHeight = phoneScrollRef.current?.offsetHeight ?? el.offsetHeight;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + (animationHeight - stageH) * stmtA * 0.9, behavior: 'smooth' });
-    }, 80);
+    navigateProjectView(false, null, null, true);
+    window.scrollTo(0, 0);
   };
 
   const { scrollYProgress: enterRaw } = useScroll({ target: stmtRef, offset: ['start end', 'start start'] });
@@ -2780,36 +2175,19 @@ export default function App() {
   const total = rest.length + 1;
   const range = (i) => [(i / total) * 0.2, (i / total) * 0.2 + 0.06];
 
-  useEffect(() => {
-    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-    window.scrollTo(0, 0);
-    document.documentElement.style.overflowX = 'clip';
-    document.body.style.overflowX = 'clip';
-    return () => {
-      document.documentElement.style.overflowX = '';
-      document.body.style.overflowX = '';
-    };
-  }, []);
+  useLayoutEffect(() => {
+    if (!projectsOpen || projectId) window.scrollTo(0, scroll);
+  }, [projectId, projectsOpen, aboutOpen, scroll]);
 
   useEffect(() => {
-    const img = new Image();
-    img.src = HERO_IMG;
-    const imgP = img.decode ? img.decode() : Promise.resolve();
-    let cancelled = false;
-    let timer;
-    const timeout = new Promise((resolve) => { timer = setTimeout(resolve, 1500); });
-    Promise.race([imgP.catch(() => {}), timeout]).then(() => {
-      clearTimeout(timer);
-      if (!cancelled) setReady(true);
-    });
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, []);
+    if (innerPage || ready) return;
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, [innerPage, ready]);
 
   useEffect(() => {
-    if (stage > 0) return undefined;
+    if (stage > 0 || innerPage) return undefined;
+    let frame;
     const measure = () => {
       const p = propRef.current;
       const g = galRef.current;
@@ -2820,80 +2198,56 @@ export default function App() {
       if (!wP || !wG) return;
       const gap = fs * (isMobile ? 0.3 : 0.45);
       const left = (100 - (wP + gap + wG)) / 2;
-      setStartPos({ left, right: left + wP + gap });
+      const right = left + wP + gap;
+      setStartPos(current => current?.left === left && current.right === right ? current : { left, right });
     };
-    measure();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [stage, isMobile, fs]);
-
-  useEffect(() => {
-    const v = heroVideoRef.current;
-    if (!v || stage < 2 || !landingActive || reducedMotion) return undefined;
-    v.muted = true;
-    v.defaultMuted = true;
-    v.setAttribute('playsinline', '');
-    const tryPlay = () => {
-      if (enterRaw.get() < 1) v.play().catch(() => {});
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
     };
-    let wasVisible;
-    const update = (progress) => {
-      const visible = progress < 1;
-      if (visible === wasVisible) return;
-      wasVisible = visible;
-      if (visible) tryPlay();
-      else v.pause();
-    };
-    update(enterRaw.get());
-    const unsubscribe = enterRaw.on('change', update);
-    window.addEventListener('touchstart', tryPlay, { once: true, passive: true });
-    return () => {
-      unsubscribe();
-      v.pause();
-      window.removeEventListener('touchstart', tryPlay);
-    };
-  }, [stage, landingActive, enterRaw, reducedMotion]);
-
-  useEffect(() => {
-    if (!ready) return undefined;
-    if (reducedMotion) {
-      setStage(2);
-      return undefined;
+    schedule();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    if (observer) {
+      observer.observe(propRef.current);
+      observer.observe(galRef.current);
     }
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [stage, isMobile, fs, innerPage]);
+
+  useEffect(() => {
+    if (!ready || innerPage || reducedMotion) return undefined;
     const t1 = setTimeout(() => setStage((current) => Math.max(current, 1)), 650);
     const t2 = setTimeout(() => setStage(2), 1450);
     return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [ready, reducedMotion]);
+  }, [ready, innerPage, reducedMotion]);
 
   useEffect(() => {
-    if (projectsOpen) return undefined;
-    const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-    return () => cancelAnimationFrame(id);
-  }, [projectsOpen]);
-
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!menuOpen || !isMobile) return undefined;
+    const previousOverflow = document.body.style.overflowY;
+    const previousFocus = document.activeElement;
     document.body.style.overflowY = 'hidden';
-    return () => { document.body.style.overflowY = ''; };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!isMobile) setMenuOpen(false);
-  }, [isMobile]);
+    const closeOnEscape = event => { if (event.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflowY = previousOverflow;
+      document.removeEventListener('keydown', closeOnEscape);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+    };
+  }, [isMobile, menuOpen]);
 
   const menuGo = (fn) => {
     setMenuOpen(false);
     setTimeout(fn, 250);
   };
 
-  const menuItems = [
-    { label: 'Projects', fn: goProjects },
-    { label: 'About', fn: goAbout },
-    { label: 'Contact', fn: goFooter },
-  ];
+  function chooseMenuItem(label) {
+    menuGo(label === 'Projects' ? goProjects : label === 'About' ? goAbout : goFooter);
+  }
 
   const menuBtn = {
     background: 'rgba(40,42,48,.55)',
@@ -2936,8 +2290,8 @@ export default function App() {
       ? { left: { duration: SPLIT_DUR, ease: inOut }, x: { duration: SPLIT_DUR, ease: inOut } }
       : { top: { duration: VERT_DUR, ease: inOut }, y: { duration: VERT_DUR, ease: inOut } };
 
-  const isDetailPage = Boolean(selectedProject);
-  const siteHeaderHeight = isMobile ? MOBILE_HEADER_HEIGHT : 'clamp(76px, 10vh, 108px)';
+  const isDetailPage = Boolean(projectId);
+  const siteHeaderHeight = isMobile ? `calc(${MOBILE_HEADER_HEIGHT}px + env(safe-area-inset-top))` : 'clamp(76px, 10vh, 108px)';
   const aboutConnectMessage = 'Hi Property Gallery! I would like to explore your available properties. Could you please share some details and help me arrange a viewing?';
   const aboutConnectUrl = `${WA_URL}?text=${encodeURIComponent(aboutConnectMessage)}`;
   const aboutCta = showFounder ? (
@@ -2978,7 +2332,7 @@ export default function App() {
         }
       `}</style>
       <header
-        key={isDetailPage ? 'project-detail' : 'site'}
+        className={aboutOpen ? 'pg-site-header pg-about-header' : 'pg-site-header'}
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
           height: siteHeaderHeight,
@@ -2988,11 +2342,11 @@ export default function App() {
           pointerEvents: 'none',
         }}
       >
-        <motion.div
+        <motion.button type="button" aria-label="Property Gallery home"
           style={{
-            opacity: projectsOpen ? 1 : headerLogoOpacity, y: projectsOpen ? 0 : headerLogoY,
+            opacity: innerPage ? 1 : headerLogoOpacity, y: innerPage ? 0 : headerLogoY,
             display: 'flex', alignItems: 'center', pointerEvents: 'auto', cursor: 'pointer',
-            position: 'relative', top: isMobile ? menuBtn.top : undefined,
+            position: 'relative', top: isMobile ? menuBtn.top : undefined, padding: 0, border: 0, background: 'none',
           }}
           onClick={() => {
             navigateProjectView(false);
@@ -3004,20 +2358,20 @@ export default function App() {
             alt="Property Gallery"
             style={{
               height: isMobile ? 42 : 'clamp(52px, 4.8vw, 80px)', width: 'auto', display: 'block',
-              objectFit: 'contain', filter: isDetailPage ? 'brightness(0)' : projectsOpen ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo,
+              objectFit: 'contain', filter: isDetailPage ? 'brightness(0)' : innerPage ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo,
             }}
           />
-        </motion.div>
+        </motion.button>
 
         <motion.nav className="pg-site-nav"
           style={{
-            opacity: projectsOpen ? 1 : headerLogoOpacity,
-            y: projectsOpen ? 0 : headerLogoY,
+            opacity: innerPage ? 1 : headerLogoOpacity,
+            y: innerPage ? 0 : headerLogoY,
             position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--pg-nav-gap)',
             '--pg-nav-gap': isMobile ? '12px' : NAV_GAP,
             fontFamily: sans, fontSize: isMobile ? 13 : NAV_FONT, fontWeight: 500,
-            color: isDetailPage ? '#000' : projectsOpen ? '#fff' : headerText, pointerEvents: 'auto',
-            visibility: projectsOpen ? 'visible' : phoneNavVisibility,
+            color: isDetailPage ? '#000' : innerPage ? '#fff' : headerText, pointerEvents: 'auto',
+            visibility: innerPage ? 'visible' : phoneNavVisibility,
             background: isDetailPage || isMobile ? 'transparent' : 'rgba(108,108,108, .22)',
             backdropFilter: isMobile ? undefined : 'blur(8px)',
             WebkitBackdropFilter: isMobile ? undefined : 'blur(8px)',
@@ -3026,7 +2380,9 @@ export default function App() {
           }}
         >
           {isMobile ? (
-            <motion.button className="pg-nav-roll" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" style={{ ...menuBtn, background: isDetailPage ? 'transparent' : projectsOpen ? menuBtn.background : headerMenuTint, color: isDetailPage ? '#000' : projectsOpen ? menuBtn.color : headerText }}>
+            <motion.button className="pg-nav-roll" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu"
+              aria-expanded={menuOpen} aria-controls={menuOpen ? 'pg-mobile-menu' : undefined}
+              style={{ ...menuBtn, background: isDetailPage ? 'transparent' : innerPage ? menuBtn.background : headerMenuTint, color: isDetailPage ? '#000' : innerPage ? menuBtn.color : headerText }}>
               <RollingNavLabel>Menu</RollingNavLabel>
             </motion.button>
           ) : (
@@ -3035,7 +2391,7 @@ export default function App() {
                 style={{ background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', padding: '12px 0' }}>
                 <RollingNavLabel>Projects</RollingNavLabel>
               </button>
-              <button className="pg-nav-roll" type="button" onClick={goAbout}
+              <button className="pg-nav-roll" type="button" onClick={goAbout} aria-current={aboutOpen ? 'page' : undefined}
                 style={{ background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', padding: '12px 0' }}>
                 <RollingNavLabel>About</RollingNavLabel>
               </button>
@@ -3053,12 +2409,20 @@ export default function App() {
 
       <AnimatePresence>
         {isMobile && menuOpen && (
-          <motion.div
+          <motion.div id="pg-mobile-menu" className="pg-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation"
             key="mobile-menu"
+            onKeyDown={event => {
+              if (event.key !== 'Tab') return;
+              const items = event.currentTarget.querySelectorAll('button, a[href]');
+              const target = event.shiftKey ? items[0] : items[items.length - 1];
+              if (event.target !== target) return;
+              event.preventDefault();
+              (event.shiftKey ? items[items.length - 1] : items[0])?.focus();
+            }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            transition={{ duration: reducedMotion ? 0 : 0.3, ease: 'easeOut' }}
             style={{
               position: 'fixed', inset: 0, zIndex: 300, background: BG,
               display: 'flex', flexDirection: 'column', justifyContent: 'center',
@@ -3066,7 +2430,7 @@ export default function App() {
             }}
           >
             <button
-              type="button"
+              type="button" autoFocus
               onClick={() => setMenuOpen(false)}
               aria-label="Close menu"
               style={{ ...menuBtn, position: 'absolute', top: 16, right: '3.8vw' }}
@@ -3074,25 +2438,25 @@ export default function App() {
               Close
             </button>
 
-            {menuItems.map((item, idx) => (
+            {MENU_ITEMS.map((label, idx) => (
               <motion.button
-                key={item.label}
+                key={label}
                 type="button"
-                onClick={() => menuGo(item.fn)}
+                onClick={() => chooseMenuItem(label)}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.1 + idx * 0.07, ease: outSoft }}
+                transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.1 + idx * 0.07, ease: outSoft }}
                 style={{
                   background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer',
                   color: CREAM, fontFamily: sans, fontWeight: 400,
                   fontSize: 'clamp(30px, 9vw, 44px)', padding: '10px 0', lineHeight: 1.2,
                 }}
               >
-                {item.label}
+                {label}
               </motion.button>
             ))}
 
-            {(!selectedProject || propertyAccess.granted) && (
+            {(!projectId || propertyAccess) && (
               <motion.a
                 href={selectedProject ? projectEnquiryUrl(selectedProject.title) : WA_URL}
                 target="_blank"
@@ -3100,7 +2464,7 @@ export default function App() {
                 onClick={() => setMenuOpen(false)}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.1 + menuItems.length * 0.07, ease: outSoft }}
+                transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.1 + MENU_ITEMS.length * 0.07, ease: outSoft }}
                 style={{
                   color: CREAM, fontFamily: sans, textDecoration: 'none',
                   fontSize: 'clamp(30px, 9vw, 44px)', padding: '10px 0', lineHeight: 1.2,
@@ -3113,18 +2477,28 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {selectedProject && (
-        <ProjectDetail key={selectedProject.id} project={selectedProject}
-          headerHeight={siteHeaderHeight} onBack={backToProjects}
-          detailsUnlocked={propertyAccess.granted} onMoreDetails={() => setEnquiryOpen(true)}
-          enquiryUrl={projectEnquiryUrl(selectedProject.title)} />
+      {aboutOpen && <AboutPage reduced={reducedMotion} />}
+      {projectsOpen && (
+        <Suspense fallback={<main className="pg-route-message" role="status">Loading properties…</main>}>
+          {projectId ? (
+            selectedProject ? (
+              <ProjectDetail key={selectedProject.id} project={selectedProject}
+                headerHeight={siteHeaderHeight} onBack={backToProjects}
+                detailsUnlocked={propertyAccess} onMoreDetails={() => setEnquiryOpen(true)}
+                enquiryUrl={projectEnquiryUrl(selectedProject.title)} />
+            ) : (
+              <main className="pg-route-message" role="status">
+                {!catalogue ? 'Loading property…' : catalogue.error ? 'Properties are temporarily unavailable.' : 'Property not found.'}
+                {catalogue && <p><button type="button" onClick={goProjects}>Browse projects</button></p>}
+              </main>
+            )
+          ) : <ProjectsView Showcase={ProjectShowcaseReveal} isMobile={isMobile} onOpen={openProject}
+            categoryId={projectCategory} onBackToCategories={goFeaturedProjects} restoreScroll={scroll}
+            filters={projectFiltersByView[filterScope] ?? EMPTY_FILTERS} onFiltersChange={updateFilters} />}
+        </Suspense>
       )}
 
-      {projectsOpen && !selectedProject && <ProjectsView isMobile={isMobile} onOpen={openProject} categoryId={projectCategory} onBackToCategories={goFeaturedProjects}
-        filters={projectFiltersByView[filterScope] ?? {}}
-        onFiltersChange={filters => setProjectFiltersByView(previous => ({ ...previous, [filterScope]: filters }))} />}
-
-      <div style={{ display: projectsOpen ? 'none' : 'block' }}>
+      <div style={{ display: innerPage ? 'none' : 'block' }}>
         <div style={{ position: 'sticky', top: 0, height: V(100), zIndex: 0, overflow: 'hidden', background: BG }}>
           <motion.div
             style={{
@@ -3145,19 +2519,8 @@ export default function App() {
               }
               style={{ position: 'absolute', inset: 0, zIndex: 0 }}
             >
-              <motion.video
-                ref={heroVideoRef}
-                src={stage >= 1 && !reducedMotion ? (isMobile ? HERO_VIDEO_MOBILE : HERO_VIDEO) : undefined}
-                poster={HERO_POSTER}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                initial={{ scale: 1.25 }}
-                animate={{ scale: stage >= 2 ? 1 : 1.25 }}
-                transition={{ duration: IMG_ZOOM_DUR, delay: stage >= 2 ? IMG_DELAY : 0, ease: outExpo }}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
-              />
+              {!innerPage && <HeroMedia stage={stage} isMobile={isMobile} reducedMotion={reducedMotion}
+                pageVisible={pageVisible} progress={enterRaw} />}
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,.4), rgba(0,0,0,.05), rgba(0,0,0,.5))' }} />
             </motion.div>
 
@@ -3310,29 +2673,29 @@ export default function App() {
             </motion.div>
 
             <SocialScrollScreen progress={socialProgress} enabled={landingActive} slideY={socialSlideY} isMobile={isMobile} />
-            <ProjectShowcaseReveal
+            {!innerPage && <ProjectShowcaseReveal
               reveal={homeShowcase}
               slideY={projectsSlideY}
               isMobile={isMobile}
               enabled={landingActive}
               onExplore={goProjects}
-            />
+            />}
 
           </div>
         </section>
 
-        {!projectsOpen && (
+        {!innerPage && (
           <FeaturedProjects isMobile={isMobile} onSelectCategory={openProjectCategory} style={{
             position: 'relative', zIndex: 10, background: BG, color: CREAM,
             padding: isMobile ? '9vh 1vw 20px' : '12vh 1.5vw 28px',
           }} />
         )}
 
-        <PropertyLocationMap isMobile={isMobile} enabled={landingActive} />
-        {!projectsOpen && <DeveloperLogoSlider />}
+        {!innerPage && <PropertyLocationMap isMobile={isMobile} enabled={landingActive} />}
+        {!innerPage && <DeveloperLogoSlider />}
       </div>
 
-      {enquiryOpen && selectedProject && (
+      {enquiryOpen && selectedProject && <Suspense fallback={null}>
         <PropertyEnquiry
           projectId={selectedProject.id}
           projectTitle={selectedProject.title}
@@ -3341,8 +2704,8 @@ export default function App() {
           onSaved={markPropertyAccessGranted}
           onExplore={() => setEnquiryOpen(false)}
         />
-      )}
-      {!selectedProject && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
+      </Suspense>}
+      {!projectId && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
     </>
   );
 }

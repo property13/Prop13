@@ -23,18 +23,6 @@ const EARTH_KEYS = [
 const earthClamp=t=>Math.max(0,Math.min(1,t));
 const earthSmooth=t=>{const v=earthClamp(t);return v*v*(3-2*v)};
 const earthLerp=(a,b,t)=>a+(b-a)*t;
-// Three.js SphereGeometry UV: U=0.5 is Greenwich (0°), U=0.75 is 90°E.
-// All camera targets, pins and flight paths must use this same projection.
-const earthPoint=(lat,lon,r=1)=>{
-  const a=THREE.MathUtils.degToRad(lat);
-  const b=THREE.MathUtils.degToRad(lon);
-  return new THREE.Vector3(
-    r*Math.cos(a)*Math.cos(b),
-    r*Math.sin(a),
-    -r*Math.cos(a)*Math.sin(b)
-  );
-};
-
 const ARTWORK_SIZE = {width: 2048, height: 1024};
 const ARTWORK_CITY_ANCHORS = [
   {lat:28.6139, lon:77.2090, x:1465, y:400}, // Delhi NCR
@@ -77,34 +65,6 @@ const earthInterpolate=(p)=>{
   const a=EARTH_KEYS[i],b=EARTH_KEYS[i+1];
   const t=earthSmooth((p-a.p)/(b.p-a.p||1));
   return {lat:earthLerp(a.lat,b.lat,t),lon:earthLerp(a.lon,b.lon,t),d:earthLerp(a.d,b.d,t)};
-};
-const INDIA_OUTLINE_POINTS=[
-  {lat:23.82,lon:68.52},{lat:22.73,lon:69.38},{lat:21.94,lon:70.57},{lat:20.74,lon:72.02},
-  {lat:19.38,lon:72.86},{lat:18.55,lon:72.80},{lat:16.96,lon:73.32},{lat:15.49,lon:73.83},
-  {lat:13.36,lon:74.79},{lat:11.02,lon:75.79},{lat:8.08,lon:77.54},{lat:9.48,lon:78.15},
-  {lat:11.14,lon:79.79},{lat:13.08,lon:80.28},{lat:15.73,lon:80.97},{lat:17.69,lon:83.22},
-  {lat:19.24,lon:84.91},{lat:20.27,lon:86.70},{lat:21.63,lon:87.93},{lat:21.95,lon:89.12},
-  {lat:22.76,lon:89.58},{lat:24.17,lon:88.74},{lat:25.27,lon:89.01},{lat:26.15,lon:89.35},
-  {lat:26.86,lon:90.72},{lat:27.59,lon:91.68},{lat:28.16,lon:94.10},{lat:27.42,lon:95.11},
-  {lat:26.12,lon:95.02},{lat:24.54,lon:94.37},{lat:24.29,lon:92.79},{lat:24.92,lon:91.67},
-  {lat:25.57,lon:90.94},{lat:26.67,lon:89.80},{lat:27.78,lon:88.69},{lat:28.12,lon:87.12},
-  {lat:28.54,lon:84.92},{lat:29.11,lon:82.72},{lat:29.73,lon:81.14},{lat:30.44,lon:79.61},
-  {lat:31.28,lon:78.20},{lat:32.19,lon:77.10},{lat:33.19,lon:76.48},{lat:34.18,lon:75.67},
-  {lat:35.07,lon:74.70},{lat:35.57,lon:74.16},{lat:34.79,lon:73.55},{lat:33.99,lon:74.17},
-  {lat:32.78,lon:74.91},{lat:31.56,lon:75.66},{lat:30.70,lon:74.72},{lat:29.81,lon:73.88},
-  {lat:28.98,lon:71.99},{lat:27.73,lon:70.50},{lat:26.32,lon:69.46},{lat:24.92,lon:68.83}
-];
-const sphericalPath=(points,r=1.021,segmentsPerEdge=8)=>{
-  const out=[];
-  for(let i=0;i<points.length;i++){
-    const a=earthPoint(points[i].lat,points[i].lon,1).normalize();
-    const b=earthPoint(points[(i+1)%points.length].lat,points[(i+1)%points.length].lon,1).normalize();
-    for(let step=0;step<segmentsPerEdge;step++){
-      const t=step/segmentsPerEdge;
-      out.push(a.clone().lerp(b,t).normalize().multiplyScalar(r));
-    }
-  }
-  return out;
 };
 export default function MinimalEarthCanvas({progress,isMobile,onWebGLError,reducedMotion,stops,milestones,active}) {
   const mount=useRef(null);
