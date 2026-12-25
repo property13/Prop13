@@ -105,7 +105,7 @@ export default function AboutPage({ reduced, children }) {
     </section>
     <div className="ab-backdrop" aria-hidden="true">
       <svg viewBox="0 0 1000 180" focusable="false">
-        <text x="500" y="158" textAnchor="middle" textLength="1080" lengthAdjust="spacingAndGlyphs">PROPERTYGALLERY</text>
+        <text x="500" y="130" textAnchor="middle" textLength="1080" lengthAdjust="spacingAndGlyphs">PROPERTY GALLERY</text>
       </svg>
     </div>
     <section ref={categories} className="ab-types">
