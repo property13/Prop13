@@ -2071,6 +2071,32 @@ function PropertySearch({ onOpen, location }) {
   );
 }
 
+function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter }) {
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (innerPage || reducedMotion) return;
+    const sync = value => {
+      if (value >= .5) setEntered(true);
+      else if (value <= .01) setEntered(false);
+    };
+    sync(opacity.get());
+    return opacity.on('change', sync);
+  }, [innerPage, reducedMotion, opacity]);
+
+  const play = !reducedMotion && (innerPage || entered);
+  return (
+    <motion.img
+      key={play ? (innerPage ? 'inner' : 'statement') : 'still'}
+      src={play ? '/Logos/pg-horizontal.webp' : '/Logos/pg-horizontal.png'}
+      alt="Property Gallery"
+      style={{
+        width: isMobile ? 'min(32vw, 122px)' : 'clamp(132px, 10.5vw, 180px)', height: 'auto', aspectRatio: '516 / 180', display: 'block',
+        objectFit: 'contain', filter, visibility: innerPage || reducedMotion || entered ? 'visible' : 'hidden',
+      }}
+    />
+  );
+}
+
 export default function App() {
   const [showFounder, setShowFounder] = useState(false);
   const isMobile = useIsMobile();
@@ -2144,8 +2170,8 @@ export default function App() {
   }, [filterScope]);
   const goFooter = () => {
     const scrollToFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
-    if (!selectedProject && !aboutOpen) return scrollToFooter();
-    navigateProjectView(!aboutOpen, null, projectCategory);
+    if (!selectedProject) return scrollToFooter();
+    navigateProjectView(true, null, projectCategory);
     requestAnimationFrame(scrollToFooter);
   };
   const goAbout = () => {
@@ -2396,13 +2422,9 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
-          <motion.img
-            src={LOGO}
-            alt="Property Gallery"
-            style={{
-              height: isMobile ? 42 : 'clamp(52px, 4.8vw, 80px)', width: 'auto', display: 'block',
-              objectFit: 'contain', filter: isDetailPage ? 'brightness(0)' : innerPage ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo,
-            }}
+          <HeaderLogo
+            innerPage={innerPage} reducedMotion={reducedMotion} opacity={logoOpacity} isMobile={isMobile}
+            filter={isDetailPage ? 'brightness(0)' : innerPage ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo}
           />
         </motion.button>
 
@@ -2521,7 +2543,7 @@ export default function App() {
       </AnimatePresence>
 
       {aboutOpen && (
-        <AboutPage reduced={reducedMotion}>
+        <AboutPage reduced={reducedMotion} onCategory={openProjectCategory}>
           <AboutProfiles isMobile={isMobile} enabled={pageVisible} />
         </AboutPage>
       )}
@@ -2752,7 +2774,7 @@ export default function App() {
           onExplore={() => setEnquiryOpen(false)}
         />
       </Suspense>}
-      {!projectId && !aboutOpen && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
+      {!projectId && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
     </>
   );
 }

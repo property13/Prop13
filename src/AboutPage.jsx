@@ -9,6 +9,10 @@ const types = [
   ['Builder floor', '/media-optimized/ireo-victory-valley-cover-480-fbb37e650c19.webp', '/media-optimized/m3m-merlin-cover-480-a32d5b515863.webp'],
 ]
 const photos = types.flatMap(([, left, right]) => [left, right])
+const categoryIds = {
+  Villas: 'villas', Apartments: 'high-rise', Plots: 'plots',
+  Commercial: 'commercial', 'Builder floor': 'builder-floor',
+}
 
 
 // Horizontal position, width, starting height and travel in viewport units.
@@ -21,7 +25,7 @@ const frames = [
 ]
 const clamp = value => Math.max(0, Math.min(1, value))
 
-export default function AboutPage({ reduced, children }) {
+export default function AboutPage({ reduced, children, onCategory }) {
   const experience = useRef(null)
   const categories = useRef(null)
   const [active, setActive] = useState(0)
@@ -115,7 +119,15 @@ export default function AboutPage({ reduced, children }) {
           {types.map(([label], i) => <img key={label} alt="" loading="lazy"
             src={photos[i * 2 + side]} className={i <= active ? 'revealed' : ''}/>)}
         </div>)}
-        <ul>{types.map(([label], i) => <li key={label} aria-current={i === active ? 'step' : undefined}>{label}</li>)}</ul>
+        <ul>{types.map(([label], i) => (
+          <li key={label} aria-current={i === active ? 'step' : undefined}>
+            <a href={'/projects/category/' + categoryIds[label]} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+              event.preventDefault()
+              onCategory(categoryIds[label])
+            }}>{label}</a>
+          </li>
+        ))}</ul>
       </div>
     </section>
     {children}

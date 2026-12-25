@@ -143,6 +143,9 @@
   letter-spacing:-.05em; text-transform:uppercase; color:#cbc4bb; transition:color .24s ease-in-out;
 }
 .ab-types li[aria-current] { color:var(--wine) }
+.ab-types li a { display:inline-block; color:inherit; text-decoration:none }
+.ab-light .ab-types li a:is(:hover,:focus-visible) { color:var(--wine) }
+.ab-types li a:focus-visible { outline:2px solid currentColor; outline-offset:3px }
 @media(max-aspect-ratio:4/5) {
   .ab-intro h1 { font-size:21vw; line-height:1.04 }
   .ab-intro h1 span { display:block; padding-bottom:.1em }
