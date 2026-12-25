@@ -6,8 +6,8 @@ import { emerelleDetails, emperor, newResidences, residentialProject } from './r
 import { delphineDetails, oliveGreens, vrikshya, westerlies, diplomaticGreens } from './expresswayProjects'
 import { waterside } from './waterside'
 import { imperialGardens } from './imperialGardens'
-import { normalizeProject, projectFilterOptions } from './propertyFilters'
-import { PROJECTS, PROJECT_CATEGORIES } from './showcaseProjects'
+import { normalizeProject, projectFilterOptions, projectStatuses } from './propertyFilters'
+import { PROJECTS, PROJECT_CATEGORIES, SHOWCASE_PROJECTS } from './showcaseProjects'
 import { WA_URL, projectEnquiryUrl } from './propertyContact'
 import { tryNextProjectPhoto } from './galleryImages'
 
@@ -203,3 +203,46 @@ export const golfCourseRoadCardDetails = new Map(PROJECT_INDEX.filter(({ id }) =
     summary: [bedrooms.join(' / ') || project.specs, indicativePrice || project.price].filter(Boolean).join(' · '),
   }];
 }));
+
+const locationFeatures = {
+  'Dwarka Expressway': ['krisumi-waterside-residences', 'Explore residential communities along the expressway between Delhi and Gurugram.'],
+  'Golf Course Extension Road': ['m3m-golf-estate', 'Discover residences, independent floors and retail destinations along Golf Course Extension Road.'],
+  'Golf Course Road': ['dlf-the-camellias', 'Explore established DLF neighbourhoods and new high-rise residences along Golf Course Road.'],
+  'Delhi NCR': ['delhi', 'Browse developments across Delhi, Gurugram and Kundli.'],
+  Dubai: ['dubai-mercedes-vision-iconic', 'Explore branded residences in Meydan and Business Bay.'],
+  Mumbai: ['dlf', 'Discover high-rise apartment living in Andheri West.'],
+  Alibaug: ['alibaug', 'Explore resort-style living on the Maharashtra coast.'],
+}
+
+// Keep the curated listing order and use its status for location filters too.
+const orderedGroups = [...dwarkaGroups, ...golfGroups, ...golfCourseRoadGroups]
+const order = new Map(orderedGroups.flatMap(group => group.ids).map((key, i) => [key, i]))
+const categoryById = new Map()
+for (const group of orderedGroups) {
+  const status = projectStatuses[group.id === 'launched' ? 'construction' : group.id]
+  if (status) group.ids.forEach(id => categoryById.set(id, status))
+}
+const markets = new Map(Object.keys(locationFeatures).map(name => [name, []]))
+for (const entry of PROJECT_INDEX) {
+  const name = entry.microMarket || entry.city
+  if (!name) continue
+  if (!markets.has(name)) markets.set(name, [])
+  markets.get(name).push({ ...entry, status: categoryById.get(entry.id) ?? entry.status })
+}
+
+const locationImages = new Set(['dubai', 'dwarka-expressway', 'golf-course-road', 'mumbai', 'alibaug-region'])
+export const projectLocations = [...markets].filter(([, entries]) => entries.length).map(([title, entries]) => {
+  entries.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity))
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  // Existing detail URLs (notably /projects/alibaug) take precedence.
+  const id = PROJECT_INDEX.some(entry => entry.id === slug) ? slug + '-region' : slug
+  const [featured, desc] = locationFeatures[title] ?? [null, 'Explore properties in ' + title + '.']
+  const cover = (entries.find(entry => entry.id === featured) ?? entries.find(entry => entry.project.image)).project
+  const showcaseImage = locationImages.has(id)
+    ? `/location-slides/${id}.jpg`
+    : SHOWCASE_PROJECTS.find(item => item.id === cover.id)?.showcaseImage ?? cover.image
+  return {
+    id, title, entries, desc, showcaseImage, image: cover.image,
+    subtitle: entries.length + (entries.length === 1 ? ' project' : ' projects'),
+  }
+})

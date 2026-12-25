@@ -40,7 +40,7 @@ export function useProjectNavigation(onBack) {
     }
   }, [onBack])
 
-  const navigate = useCallback((projectsOpen, projectId = null, categoryId = null, aboutOpen = false) => {
+  const navigate = useCallback((projectsOpen, projectId = null, categoryId = null, aboutOpen = false, fromLocation = false) => {
     const { history, location } = window
     const path = aboutOpen ? '/about' : !projectsOpen ? '/' : projectId ? '/projects/' + encodeURIComponent(projectId)
       : categoryId ? '/projects/category/' + encodeURIComponent(categoryId) : '/projects'
@@ -50,7 +50,7 @@ export function useProjectNavigation(onBack) {
         ...history.state,
         propertyGallery: { ...previous, scroll: window.scrollY },
       }, '')
-      const fromProjects = projectId != null && /^\/projects(?:\/category\/[^/]+)?\/?$/.test(location.pathname)
+      const fromProjects = fromLocation || projectId != null && /^\/projects(?:\/category\/[^/]+)?\/?$/.test(location.pathname)
       history.pushState({ propertyGallery: { categoryId, fromProjects, scroll: 0 } }, '', path)
     }
     setView(current => Boolean(current.aboutOpen) === aboutOpen && current.projectsOpen === projectsOpen && current.projectId === projectId && current.categoryId === categoryId

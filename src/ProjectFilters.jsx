@@ -12,7 +12,7 @@ const fields = [
   ['size', 'Property size', 'Any size'],
 ]
 
-export default function ProjectFilters({ filters, onChange, options, count, total, fixedType = false }) {
+export default function ProjectFilters({ filters, onChange, options, count, total, fixedMarket = false, fixedType = false }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const trigger = useRef(null)
@@ -49,7 +49,7 @@ export default function ProjectFilters({ filters, onChange, options, count, tota
               <span>Project name search</span>
               <input type="search" value={filters.query ?? ''} onChange={event => change('query', event.target.value)} placeholder="Search project names" />
             </label>
-            {fields.filter(([key]) => !fixedType || key !== 'type').map(([key, label, empty]) => (
+            {fields.filter(([key]) => (!fixedType || key !== 'type') && (!fixedMarket || key !== 'market')).map(([key, label, empty]) => (
               <label key={key}>
                 <span>{label}</span>
                 <select value={filters[key] ?? ''} onChange={event => change(key, event.target.value)} disabled={!options[key]?.length}>

@@ -67,7 +67,9 @@ function Gallery({ group, index, select, project, detailsUnlocked, onMoreDetails
             <span>{item.homes?.[0]?.area || (section === 'Amenities' ? 'Amenities' : project.microMarket === 'Golf Course Extension Road' ? 'Project information' : '3 & 4 BHK residences')}</span>
           </div> : item.interactive ? <Masterplan image={image} /> : image ? <ProjectPhoto item={item} alt={project.title + ' — ' + name} /> :
             <span>{section} · {name}<br />{name === 'Floor Plan' ? 'Plan' : 'Photography'} unavailable</span>}
-          {item.illustration && <span className="kw-illustration">AI-generated illustration</span>}
+          {item.illustration && !(project.id === 'dlf-the-dahlias' && section === 'Overview') && (
+            <span className="kw-illustration">AI-generated illustration</span>
+          )}
           {item.previewLabel && <span className="kw-illustration kw-preview-label">{item.previewLabel}</span>}
         </motion.div>
         <motion.aside aria-live="polite" transition={{duration: reduced ? 0 : .25}} variants={{ closed: { opacity: 0 }, open: { opacity: 1 } }}>

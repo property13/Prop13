@@ -1,13 +1,15 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMotionValue, useReducedMotion } from 'framer-motion'
 import ProjectFilters from './ProjectFilters'
-import { imageFallback } from './imageAttributes'
+import { imageFallback, responsiveImage } from './responsiveMedia'
 import { galleryPhoto } from './galleryImages'
-import { matchesProject, projectFilterOptions } from './propertyFilters'
+import { matchesProject, projectFilterOptions, projectStatuses } from './propertyFilters'
 import { PROJECT_CATEGORIES } from './showcaseProjects'
 import { golfCourseRoadGroups } from './golfCourseRoad'
 import { waterside } from './waterside'
-import { PROJECT_INDEX, ALL_FILTER_OPTIONS, dwarkaGroups, golfGroups, golfCourseRoadCardDetails, launchOrder, listingNames, propertyTypeNames } from './projectCatalogue'
+import { projectLocations, PROJECT_INDEX, ALL_FILTER_OPTIONS, dwarkaGroups, golfGroups, golfCourseRoadCardDetails, launchOrder, listingNames, propertyTypeNames } from './projectCatalogue'
+
+const locationSlides = projectLocations.filter(item => item.id !== 'delhi-ncr')
 
 const BG = '#000000'
 const CREAM = '#ffffff'
@@ -117,7 +119,15 @@ const PropertyGrid = memo(function PropertyGrid({ properties, isMobile, onOpen, 
   );
 });
 
-function AllProjectsView({ Showcase, isMobile, onOpen, filters, onFiltersChange }) {
+const locationSections = [
+  [projectStatuses.ready, 'Ready to Move'],
+  [projectStatuses.construction, 'Under Construction'],
+  [projectStatuses.upcoming, 'Latest & Upcoming Projects'],
+  [projectStatuses.marketed, 'Existing / Marketed Projects'],
+  [null, 'More Properties'],
+];
+
+function AllProjectsView({ location, Showcase, isMobile, onOpen, filters, onFiltersChange }) {
   const reveal = useMotionValue(1);
   const listingsRef = useRef(null);
   const mainRef = useRef(null);
@@ -126,7 +136,9 @@ function AllProjectsView({ Showcase, isMobile, onOpen, filters, onFiltersChange 
   const sectionHeading = { fontFamily: sans, fontSize: isMobile ? 'clamp(23px, 6.4vw, 30px)' : 42, fontWeight: 400, margin: 0 };
   const locationHeading = { ...sectionHeading, fontSize: isMobile ? 18 : 28, marginBottom: isMobile ? 12 : 20 };
   const gridProps = { isMobile, onOpen };
-  const properties = useMemo(() => PROJECT_INDEX.filter(entry => matchesProject(entry, filters)).map(entry => entry.project), [filters]);
+  const entries = location?.entries ?? PROJECT_INDEX;
+  const options = useMemo(() => location ? projectFilterOptions(entries, propertyTypeNames) : ALL_FILTER_OPTIONS, [location, entries]);
+  const properties = useMemo(() => entries.filter(entry => matchesProject(entry, filters)).map(entry => entry.project), [entries, filters]);
   useListingStagger(mainRef, properties, isMobile, reducedMotion);
   const byId = new Map(properties.map(property => [property.id, property]));
   function takeProjects(ids) {
@@ -137,6 +149,9 @@ function AllProjectsView({ Showcase, isMobile, onOpen, filters, onFiltersChange 
       return [project];
     });
   }
+  const sections = location ? locationSections.map(([status, title]) => ({
+    title, projects: takeProjects(entries.filter(entry => entry.status === status).map(entry => entry.id)),
+  })) : [];
   const launches = takeProjects(launchOrder);
   const dwarka = dwarkaGroups.map(({ id, title, ids }) => ({
     id, title, projects: takeProjects(ids),
@@ -162,6 +177,11 @@ function AllProjectsView({ Showcase, isMobile, onOpen, filters, onFiltersChange 
       `}</style>
       <div style={{ position: 'relative', height: '100svh' }}>
         <Showcase
+          key={location?.id ?? 'locations'}
+          locations={location ? [locationSlides.find(slide => slide.id === location.id) ?? location] : locationSlides}
+          onLocation={location ? undefined : onOpen}
+          banner={Boolean(location)}
+          getImage={responsiveImage}
           reveal={reveal}
           isMobile={isMobile}
           enabled
@@ -170,12 +190,18 @@ function AllProjectsView({ Showcase, isMobile, onOpen, filters, onFiltersChange 
       </div>
 
       <section ref={listingsRef} aria-labelledby="properties-heading" style={listingSection}>
-        <h2 id="properties-heading" style={{ ...sectionHeading, marginBottom: 20 }}>More Properties</h2>
-        <ProjectFilters filters={filters} onChange={onFiltersChange} options={ALL_FILTER_OPTIONS}
-          count={properties.length} total={PROJECT_INDEX.length} />
+        <h2 id="properties-heading" style={{ ...sectionHeading, marginBottom: 20 }}>{location?.title ?? 'More Properties'}</h2>
+        <ProjectFilters filters={filters} onChange={onFiltersChange} options={options} fixedMarket={Boolean(location)}
+          count={properties.length} total={entries.length} />
         {properties.length === 0 && <p role="status">No properties match these filters.</p>}
         {other.length > 0 && <PropertyGrid properties={other} {...gridProps} />}
       </section>
+      {sections.map(({ title, projects }) => projects.length > 0 && (
+        <section key={title} style={listingSection}>
+          <h3 style={locationHeading}>{title} <small>({projects.length})</small></h3>
+          <PropertyGrid properties={projects} cardDetails={golfCourseRoadCardDetails} {...gridProps} />
+        </section>
+      ))}
       {dwarka.length > 0 && (
         <section aria-labelledby="dwarka-heading" style={listingSection}>
           <h2 id="dwarka-heading" style={{ ...sectionHeading, marginBottom: 24 }}>Dwarka Expressway</h2>
@@ -223,13 +249,13 @@ function AllProjectsView({ Showcase, isMobile, onOpen, filters, onFiltersChange 
   );
 }
 
-function ProjectsView({ Showcase, isMobile, onOpen, categoryId, onBackToCategories, filters, onFiltersChange, restoreScroll }) {
-  useLayoutEffect(() => { window.scrollTo(0, restoreScroll); }, [categoryId, restoreScroll]);
+function ProjectsView({ location, Showcase, isMobile, onOpen, categoryId, onBackToCategories, filters, onFiltersChange, restoreScroll }) {
+  useLayoutEffect(() => { window.scrollTo(0, restoreScroll); }, [categoryId, location, restoreScroll]);
   const category = PROJECT_CATEGORIES.find(({ id }) => id === categoryId);
   const entries = useMemo(() => PROJECT_INDEX.filter(entry => entry.propertyTypes.includes(categoryId)), [categoryId]);
   const properties = useMemo(() => entries.filter(entry => matchesProject(entry, { ...filters, type: categoryId })).map(entry => entry.project), [categoryId, entries, filters]);
   const options = useMemo(() => projectFilterOptions(entries, propertyTypeNames), [entries]);
-  if (!category) return <AllProjectsView Showcase={Showcase} isMobile={isMobile} onOpen={onOpen} filters={filters} onFiltersChange={onFiltersChange} />;
+  if (!category) return <AllProjectsView location={location} Showcase={Showcase} isMobile={isMobile} onOpen={onOpen} filters={filters} onFiltersChange={onFiltersChange} />;
 
   return (
     <main style={{

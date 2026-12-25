@@ -1543,7 +1543,22 @@ function RollingShowcaseTitle({ title }) {
   );
 }
 
-function AboutTitle({ isMobile, enabled, showFounder, setShowFounder }) {
+function AboutProfiles({ isMobile, enabled }) {
+  const [showFounder, setShowFounder] = useState(false);
+  return (
+    <section className="ab-profiles" aria-label="About Property Gallery" style={{
+      color: INK, fontFamily: aboutFont,
+      padding: 'clamp(96px, 21svh, 220px) 6vw 64px',
+    }}>
+      <div style={{ width: '100%', maxWidth: 1120, margin: '0 auto' }}>
+        <AboutTitle centered isMobile={isMobile} enabled={enabled}
+          showFounder={showFounder} setShowFounder={setShowFounder} />
+      </div>
+    </section>
+  );
+}
+
+function AboutTitle({ isMobile, enabled, showFounder, setShowFounder, centered = false }) {
   
   const titleRef = useRef(null);
   const inView = useInView(titleRef, { amount: 0.65 });
@@ -1562,7 +1577,9 @@ function AboutTitle({ isMobile, enabled, showFounder, setShowFounder }) {
     return () => window.clearInterval(timer);
   }, [enabled, inView, setShowFounder]);
 
-  const titles = ['PROPERTY\nGALLERY', 'HARPREET SINGH\nGHULATI'];
+  const titles = centered
+    ? ['PROPERTY GALLERY', 'HARPREET SINGH GHULATI']
+    : ['PROPERTY\nGALLERY', 'HARPREET SINGH\nGHULATI'];
   const paragraphs = [ABOUT.propertyText, ABOUT.founderText];
   const index = Number(showFounder);
   const rollProps = {
@@ -1573,27 +1590,27 @@ function AboutTitle({ isMobile, enabled, showFounder, setShowFounder }) {
 
   return (
     <div ref={titleRef} style={{ containerType: 'inline-size' }}>
-      <div style={{
+      {!centered && <div style={{
         fontFamily: sans,
         fontSize: NAV_FONT,
         fontWeight: 500,
         margin: '0 0 10px 8px',
       }}>
         About
-      </div>
+      </div>}
 
       <h2 aria-label={titles[index].replace('\n', ' ')} style={{
         display: 'grid',
         overflow: 'hidden',
         margin: 0,
-        fontFamily: 'Arial, sans-serif',
-        fontWeight: 700,
-        fontSize: isMobile
+        fontFamily: centered ? '"Helvetica Neue", Helvetica, Arial, sans-serif' : 'Arial, sans-serif',
+        fontWeight: centered ? 400 : 700,
+        fontSize: centered ? 'min(7cqw, 56px)' : isMobile
           ? 'clamp(16px, 8cqw, 34px)'
           : 'clamp(16px, 9cqw, 56px)',
         lineHeight: 1.05,
         letterSpacing: '-.025em',
-        minHeight: '2.1em',
+        minHeight: centered ? '1.1em' : '2.1em',
       }}>
         {titles.map((text) => (
           <span key={text} aria-hidden="true" style={{ gridArea: '1 / 1', visibility: 'hidden', whiteSpace: 'pre-line' }}>
@@ -1608,9 +1625,12 @@ function AboutTitle({ isMobile, enabled, showFounder, setShowFounder }) {
         </AnimatePresence>
       </h2>
       <p style={{
-        display: 'grid', margin: isMobile ? '8px 0 0' : `${ABOUT.textGapTop} 0 0`,
+        display: 'grid', ...(centered ? {} : {
+        margin: isMobile ? '8px 0 0' : `${ABOUT.textGapTop} 0 0`,
         maxWidth: ABOUT.textMaxWidth, fontSize: isMobile ? 'clamp(16px, 4.5vw, 20px)' : ABOUT.textSize,
-        fontWeight: 400, lineHeight: isMobile ? 1.4 : 1.75, color: 'rgba(20,22,28,.82)',
+        lineHeight: isMobile ? 1.4 : 1.75,
+        }),
+        fontWeight: 400, color: 'rgba(20,22,28,.82)',
       }}>
         <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
           {paragraphs[index]}
@@ -1699,14 +1719,16 @@ function SocialScrollScreen({ progress, enabled, slideY, isMobile }) {
   );
 }
 
-function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY }) {
+function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY, locations, onLocation, banner, getImage = responsiveImage }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [interactive, setInteractive] = useState(false);
   const [cardInset, setCardInset] = useState('inset(24% 31% 24% 53% round 12px)');
   const showcaseRef = useRef(null);
   const visible = useInView(showcaseRef, { amount: .4 });
   const reducedMotion = useReducedMotion();
-  const projects = SHOWCASE_PROJECTS;
+  const projects = locations ?? SHOWCASE_PROJECTS;
+  const touch = useRef(null);
+  const swiped = useRef(false);
   const currentIndex = activeIndex % projects.length;
   const project = projects[currentIndex];
   const cards = projects.slice(currentIndex + 1).concat(projects.slice(0, currentIndex));
@@ -1734,7 +1756,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
   }, [animated, isMobile]);
 
   useEffect(() => {
-    if (!animated || !enabled || !visible || !interactive) return undefined;
+    if (projectCount < 2 || !animated || !enabled || !visible || !interactive) return undefined;
     const timer = window.setTimeout(() => {
       selectProject((currentIndex + 1) % projectCount);
     }, SHOWCASE_ROTATION_MS);
@@ -1752,7 +1774,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
   const projectTitle = (item, rolling = false) => {
     const words = item.title.trim().toLowerCase().split(/\s+/)
       .map((word) => word === 'dlf' ? 'DLF' : word.charAt(0).toUpperCase() + word.slice(1));
-    const title = words.join(['delhi', 'alibaug', 'dlf'].includes(item.id) ? '\n' : ' ');
+    const title = locations ? item.title : words.join(['delhi', 'alibaug', 'dlf'].includes(item.id) ? '\n' : ' ');
     return (
       <h2 aria-label={rolling ? item.title : undefined} style={{
         fontFamily: sans,
@@ -1772,7 +1794,26 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
 
   return (
     <motion.section ref={showcaseRef}
-      aria-label="Project showcase" aria-hidden={!interactive}
+      aria-label={locations ? 'Location showcase' : 'Project showcase'}
+      onTouchStart={onLocation ? event => {
+        touch.current = event.touches[0];
+        swiped.current = false;
+      } : undefined}
+      onTouchEnd={onLocation ? event => {
+        const start = touch.current;
+        if (!start || event.touches.length) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - start.clientX;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(end.clientY - start.clientY)) {
+          swiped.current = true;
+          selectProject((currentIndex + (dx < 0 ? 1 : -1) + projectCount) % projectCount);
+        }
+      } : undefined}
+      onClickCapture={onLocation ? event => {
+        if (swiped.current && event.detail) event.stopPropagation();
+        swiped.current = false;
+      } : undefined}
+      onPointerDown={onLocation ? () => { swiped.current = false; } : undefined} aria-hidden={!interactive}
       style={{
         position: 'absolute', inset: 0, zIndex: 50, overflow: 'hidden',
         opacity: slideY ? 1 : opacity, y: slideY,
@@ -1782,7 +1823,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
       }}
     >
       <AnimatePresence initial={false}>
-        <motion.img key={project.id} {...responsiveImage(project.showcaseImage, '100vw')}
+        <motion.img key={project.id} {...getImage(project.showcaseImage, '100vw')}
           onError={event => imageFallback(event, project.image)} alt="" decoding="async"
           initial={animated
             ? {
@@ -1806,7 +1847,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
       <div style={{
         position: 'relative', display: 'grid', alignItems: 'center',
         gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) minmax(0, 1.05fr)',
-        gap: isMobile ? 18 : '5vw',
+        gap: banner ? 0 : isMobile ? 18 : '5vw',
       }}>
         <div>
           {isMobile ? (
@@ -1860,19 +1901,19 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
               </div>
             </div>
           )}
-          <button type="button" tabIndex={interactive ? 0 : -1} onClick={onExplore}
+          <button type="button" tabIndex={interactive ? 0 : -1} onClick={onLocation ? () => onLocation(project) : onExplore}
             style={{ border: 0, borderRadius: 6, padding: '10px 14px', background: CREAM, color: BG, fontWeight: 700 }}>
             Explore Projects
           </button>
         </div>
-        <div style={isMobile ? undefined : { marginRight: '-6vw', overflow: 'hidden' }}>
+        <div style={banner ? { display: 'none' } : isMobile ? undefined : { marginRight: '-6vw', overflow: 'hidden' }}>
           <div style={{
             position: 'relative', display: 'grid', alignItems: 'center',
             gridTemplateColumns: isMobile ? 'repeat(3, minmax(0, 1fr))' : 'repeat(3, minmax(0, 41%))',
             gap: isMobile ? 8 : 14,
           }}>
             <AnimatePresence initial={false} mode={animated ? 'popLayout' : 'sync'}>
-              {cards.map((item, slot) => (
+              {(locations ? cards.slice(0, 3) : cards).map((item, slot) => (
                 <motion.button key={item.id} type="button" tabIndex={interactive ? 0 : -1}
                   layout={animated ? 'position' : false}
                   initial={animated ? { opacity: 0, x: isMobile ? 44 : '100%', scale: isMobile ? .94 : 1 } : false}
@@ -1883,12 +1924,12 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
                   transition={{ duration: animated ? (isMobile ? .55 : .65) : 0, ease }}
                   aria-label={`Show ${item.title}`}
                   data-showcase-index={projects.indexOf(item)}
-                  onClick={() => selectProject(projects.indexOf(item))}
+                  onClick={() => onLocation ? onLocation(item) : selectProject(projects.indexOf(item))}
                   style={{
                     position: 'relative', padding: 0, overflow: 'hidden', borderRadius: 8, background: BG, cursor: 'pointer',
                     border: '2px solid rgba(255,255,255,.3)',
                   }}>
-                  <img {...responsiveImage(item.showcaseImage, '(max-width: 799px) 32vw, 24vw', { small: true })}
+                  <img {...getImage(item.showcaseImage, '(max-width: 799px) 32vw, 24vw', { small: true })}
                     onError={event => imageFallback(event, item.image)} alt="" loading="lazy" decoding="async"
                     style={{ display: 'block', width: '100%',
                       height: isMobile ? 'clamp(64px, 23vw, 120px)' : slot === 0
@@ -1922,7 +1963,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY })
   );
 }
 
-function PropertySearch({ onOpen }) {
+function PropertySearch({ onOpen, location }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const root = useRef(null);
@@ -1932,8 +1973,8 @@ function PropertySearch({ onOpen }) {
   const hasQuery = Boolean(query.trim());
   const catalogue = useProjectCatalogue(open);
   const results = useMemo(() => hasQuery
-    ? catalogue?.catalogue?.PROJECT_INDEX.filter(entry => nameMatches(entry, query)).map(entry => entry.project) ?? []
-    : [], [catalogue, hasQuery, query]);
+    ? (location?.entries ?? catalogue?.catalogue?.PROJECT_INDEX)?.filter(entry => nameMatches(entry, query)).map(entry => entry.project) ?? []
+    : [], [catalogue, hasQuery, query, location]);
 
   useEffect(() => {
     if (!open) return;
@@ -2041,13 +2082,15 @@ export default function App() {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dismissOverlays = useCallback(() => { setEnquiryOpen(false); setMenuOpen(false); }, []);
-  const [{ projectsOpen, aboutOpen, categoryId: projectCategory, projectId, scroll }, navigateProjectView] = useProjectNavigation(dismissOverlays);
+  const [{ projectsOpen, aboutOpen, categoryId: projectCategory, projectId: routeId, scroll }, navigateProjectView] = useProjectNavigation(dismissOverlays);
   const innerPage = projectsOpen || aboutOpen;
-  const catalogue = useProjectCatalogue(Boolean(projectId));
+  const catalogue = useProjectCatalogue(Boolean(routeId));
+  const locationPage = routeId ? catalogue?.catalogue?.projectLocations.find(item => item.id === routeId) : null;
+  const projectId = locationPage ? null : routeId;
   const selectedProject = projectId ? catalogue?.catalogue?.PROJECT_CATALOG.find(({ id }) => id === projectId) : null;
   const [propertyAccess, markPropertyAccessGranted] = usePropertyAccess(Boolean(selectedProject));
   const [projectFiltersByView, setProjectFiltersByView] = useState({});
-  const filterScope = projectCategory ?? 'all';
+  const filterScope = locationPage?.id ?? projectCategory ?? 'all';
   const landingActive = pageVisible && !innerPage;
 
   const stmtRef = useRef(null);
@@ -2093,16 +2136,16 @@ export default function App() {
     goProjects();
   };
   const openProject = useCallback((project) => {
-    navigateProjectView(true, project.id, projectCategory);
+    navigateProjectView(true, project.id, projectCategory, false, Boolean(locationPage));
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
-  }, [navigateProjectView, projectCategory]);
+  }, [navigateProjectView, projectCategory, locationPage]);
   const updateFilters = useCallback(filters => {
     setProjectFiltersByView(previous => ({ ...previous, [filterScope]: filters }));
   }, [filterScope]);
   const goFooter = () => {
     const scrollToFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
-    if (!selectedProject) return scrollToFooter();
-    navigateProjectView(true, null, projectCategory);
+    if (!selectedProject && !aboutOpen) return scrollToFooter();
+    navigateProjectView(!aboutOpen, null, projectCategory);
     requestAnimationFrame(scrollToFooter);
   };
   const goAbout = () => {
@@ -2403,7 +2446,7 @@ export default function App() {
               </button>
             </>
           )}
-          {!isMobile && <PropertySearch onOpen={openProject} />}  
+          {!isMobile && <PropertySearch key={locationPage?.id} location={locationPage} onOpen={openProject} />}  
       </motion.nav>
       </header>
 
@@ -2477,7 +2520,11 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {aboutOpen && <AboutPage reduced={reducedMotion} />}
+      {aboutOpen && (
+        <AboutPage reduced={reducedMotion}>
+          <AboutProfiles isMobile={isMobile} enabled={pageVisible} />
+        </AboutPage>
+      )}
       {projectsOpen && (
         <Suspense fallback={<main className="pg-route-message" role="status">Loading properties…</main>}>
           {projectId ? (
@@ -2492,7 +2539,7 @@ export default function App() {
                 {catalogue && <p><button type="button" onClick={goProjects}>Browse projects</button></p>}
               </main>
             )
-          ) : <ProjectsView Showcase={ProjectShowcaseReveal} isMobile={isMobile} onOpen={openProject}
+          ) : <ProjectsView location={locationPage} Showcase={ProjectShowcaseReveal} isMobile={isMobile} onOpen={openProject}
             categoryId={projectCategory} onBackToCategories={goFeaturedProjects} restoreScroll={scroll}
             filters={projectFiltersByView[filterScope] ?? EMPTY_FILTERS} onFiltersChange={updateFilters} />}
         </Suspense>
@@ -2705,7 +2752,7 @@ export default function App() {
           onExplore={() => setEnquiryOpen(false)}
         />
       </Suspense>}
-      {!projectId && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
+      {!projectId && !aboutOpen && <Footer isMobile={isMobile} footerRef={footerRef} onProjects={goProjects} onAbout={goAbout} pageVisible={pageVisible} />}
     </>
   );
 }
