@@ -1,4 +1,5 @@
 import AboutPage from './AboutPage';
+import LogoAnimation from './LogoAnimation';
 import { nameMatches } from './propertyFilters'
 import { imageAttributes, imageFallback } from './imageAttributes'
 import homeMedia from './homeMedia.json'
@@ -2091,10 +2092,9 @@ function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter }) {
 
   const play = !reducedMotion && (innerPage || entered);
   return (
-    <motion.img
+    <LogoAnimation
       key={play ? (innerPage ? 'inner' : 'statement') : 'still'}
-      src={play ? '/Logos/pg-horizontal.webp' : '/Logos/pg-horizontal.png'}
-      alt="Property Gallery"
+      play={play}
       style={{
         width: isMobile ? 'min(32vw, 122px)' : 'clamp(132px, 10.5vw, 180px)', height: 'auto', aspectRatio: '516 / 180', display: 'block',
         objectFit: 'contain', filter, visibility: innerPage || reducedMotion || entered ? 'visible' : 'hidden',

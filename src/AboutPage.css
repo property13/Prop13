@@ -49,7 +49,7 @@
 }
 .pg-about-header { --about-ink:#fff; --about-invert:1 }
 .pg-about-header.on-ivory { --about-ink:#000; --about-invert:0 }
-.pg-about-header > button img { filter:brightness(0) invert(var(--about-invert)) !important }
+.pg-about-header > button > svg { filter:brightness(0) invert(var(--about-invert)) !important }
 .pg-about-header .pg-site-nav,
 .pg-about-header button[aria-label="Open menu"] { color:var(--about-ink) !important; background:transparent !important }
 .about-page {

@@ -1,0 +1,203 @@
+/* Source timeline: 130 frames at 60 fps. The drawing advances every other frame. */
+.pg-mark-playing .pg-stroke {
+  opacity: 0;
+  animation: pg-stroke 33.333333ms step-end var(--start);
+}
+@keyframes pg-stroke { from { opacity: 1 } to { opacity: 0 } }
+.pg-mark-playing .pg-finished {
+  animation: pg-finished 1300ms step-end backwards;
+}
+@keyframes pg-finished { from { opacity: 0 } to { opacity: 1 } }
+.pg-mark-playing .pg-slide, .pg-mark-playing .pg-letter {
+  animation: var(--sequence) 2166.666667ms linear both;
+}
+@keyframes pg-header-monogram-slide {
+  0%, 70.7692% { transform: translateX(320px) }
+  71.5385% { transform: translateX(319.5px) }
+  72.3077% { transform: translateX(318px) }
+  73.0769% { transform: translateX(315.5px) }
+  73.8462% { transform: translateX(311.3px) }
+  74.6154% { transform: translateX(305.1px) }
+  75.3846% { transform: translateX(295.8px) }
+  76.1538% { transform: translateX(281.8px) }
+  76.9231% { transform: translateX(260.9px) }
+  77.6923% { transform: translateX(232.5px) }
+  78.4615% { transform: translateX(202.8px) }
+  79.2308% { transform: translateX(177.9px) }
+  80% { transform: translateX(158.3px) }
+  80.7692% { transform: translateX(142.6px) }
+  81.5385% { transform: translateX(129.7px) }
+  82.3077% { transform: translateX(118.9px) }
+  83.0769% { transform: translateX(109.8px) }
+  83.8462% { transform: translateX(101.9px) }
+  84.6154% { transform: translateX(95.1px) }
+  85.3846% { transform: translateX(89.1px) }
+  86.1538% { transform: translateX(83.8px) }
+  86.9231% { transform: translateX(79.1px) }
+  87.6923% { transform: translateX(75px) }
+  88.4615% { transform: translateX(71.3px) }
+  89.2308% { transform: translateX(68px) }
+  90% { transform: translateX(65.1px) }
+  90.7692% { transform: translateX(62.5px) }
+  91.5385% { transform: translateX(60.2px) }
+  92.3077% { transform: translateX(58.2px) }
+  93.0769% { transform: translateX(56.5px) }
+  93.8462% { transform: translateX(54.9px) }
+  94.6154% { transform: translateX(53.6px) }
+  95.3846% { transform: translateX(52.5px) }
+  96.1538% { transform: translateX(51.5px) }
+  96.9231% { transform: translateX(50.7px) }
+  97.6923% { transform: translateX(50.1px) }
+  98.4615% { transform: translateX(49.6px) }
+  99.2308% { transform: translateX(49.2px) }
+  100% { transform: translateX(49px) }
+}
+@keyframes pg-glyph-0 {
+  0%, 80% { opacity: 0 }
+  80.7692% { opacity: 0.081 }
+  81.5385% { opacity: 0.2 }
+  82.3077% { opacity: 0.302 }
+  83.0769% { opacity: 0.4 }
+  83.8462% { opacity: 0.502 }
+  84.6154% { opacity: 0.6 }
+  85.3846% { opacity: 0.706 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-1 {
+  0%, 80.7692% { opacity: 0 }
+  81.5385% { opacity: 0.038 }
+  82.3077% { opacity: 0.196 }
+  83.0769% { opacity: 0.4 }
+  83.8462% { opacity: 0.502 }
+  84.6154% { opacity: 0.6 }
+  85.3846% { opacity: 0.706 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-2 {
+  0%, 82.3077% { opacity: 0 }
+  83.0769% { opacity: 0.06 }
+  83.8462% { opacity: 0.349 }
+  84.6154% { opacity: 0.6 }
+  85.3846% { opacity: 0.706 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-3 {
+  0%, 83.8462% { opacity: 0 }
+  84.6154% { opacity: 0.149 }
+  85.3846% { opacity: 0.557 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-4 {
+  0%, 85.3846% { opacity: 0 }
+  86.1538% { opacity: 0.26 }
+  86.9231% { opacity: 0.732 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-5 {
+  0%, 86.9231% { opacity: 0 }
+  87.6923% { opacity: 0.26 }
+  88.4615% { opacity: 0.664 }
+  89.2308% { opacity: 1 }
+}
+@keyframes pg-glyph-6 {
+  0%, 88.4615% { opacity: 0 }
+  89.2308% { opacity: 0.026 }
+  90% { opacity: 0.353 }
+  90.7692% { opacity: 0.638 }
+  91.5385% { opacity: 0.889 }
+  92.3077% { opacity: 1 }
+}
+@keyframes pg-glyph-7 {
+  0%, 90% { opacity: 0 }
+  90.7692% { opacity: 0.001 }
+  91.5385% { opacity: 0.001 }
+  92.3077% { opacity: 0.111 }
+  93.0769% { opacity: 0.298 }
+  93.8462% { opacity: 0.464 }
+  94.6154% { opacity: 0.6 }
+  95.3846% { opacity: 0.715 }
+  96.1538% { opacity: 0.809 }
+  96.9231% { opacity: 0.877 }
+  97.6923% { opacity: 0.932 }
+  98.4615% { opacity: 0.979 }
+  99.2308% { opacity: 0.991 }
+  100% { opacity: 1 }
+}
+@keyframes pg-glyph-8 {
+  0%, 80% { opacity: 0 }
+  80.7692% { opacity: 0.081 }
+  81.5385% { opacity: 0.2 }
+  82.3077% { opacity: 0.302 }
+  83.0769% { opacity: 0.4 }
+  83.8462% { opacity: 0.502 }
+  84.6154% { opacity: 0.6 }
+  85.3846% { opacity: 0.706 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-9 {
+  0%, 80.7692% { opacity: 0 }
+  81.5385% { opacity: 0.009 }
+  82.3077% { opacity: 0.132 }
+  83.0769% { opacity: 0.353 }
+  83.8462% { opacity: 0.502 }
+  84.6154% { opacity: 0.6 }
+  85.3846% { opacity: 0.706 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-10 {
+  0%, 83.0769% { opacity: 0 }
+  83.8462% { opacity: 0.183 }
+  84.6154% { opacity: 0.506 }
+  85.3846% { opacity: 0.706 }
+  86.1538% { opacity: 0.8 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-11 {
+  0%, 84.6154% { opacity: 0 }
+  85.3846% { opacity: 0.23 }
+  86.1538% { opacity: 0.626 }
+  86.9231% { opacity: 0.906 }
+  87.6923% { opacity: 1 }
+}
+@keyframes pg-glyph-12 {
+  0%, 86.1538% { opacity: 0 }
+  86.9231% { opacity: 0.187 }
+  87.6923% { opacity: 0.6 }
+  88.4615% { opacity: 0.962 }
+  89.2308% { opacity: 1 }
+}
+@keyframes pg-glyph-13 {
+  0%, 88.4615% { opacity: 0 }
+  89.2308% { opacity: 0.277 }
+  90% { opacity: 0.557 }
+  90.7692% { opacity: 0.813 }
+  91.5385% { opacity: 1 }
+}
+@keyframes pg-glyph-14 {
+  0%, 90.7692% { opacity: 0 }
+  91.5385% { opacity: 0.026 }
+  92.3077% { opacity: 0.221 }
+  93.0769% { opacity: 0.387 }
+  93.8462% { opacity: 0.528 }
+  94.6154% { opacity: 0.647 }
+  95.3846% { opacity: 0.749 }
+  96.1538% { opacity: 0.83 }
+  96.9231% { opacity: 0.894 }
+  97.6923% { opacity: 0.94 }
+  98.4615% { opacity: 0.974 }
+  99.2308% { opacity: 0.991 }
+  100% { opacity: 1 }
+}
