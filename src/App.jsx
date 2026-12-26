@@ -125,6 +125,12 @@ const START_LEFT = 12.1;
 const START_RIGHT = 55.5;
 const NAV_FONT = 16;
 const NAV_GAP = 'clamp(32px, 3vw, 48px)';
+const NAV_GLASS = {
+  background: 'rgba(108,108,108, .22)',
+  backdropFilter: 'blur(8px)',
+  WebkitBackdropFilter: 'blur(8px)',
+  borderRadius: 10,
+};
 
 const PILL_D = 'inset(39% 37.5% 39% 37.5% round 200px)';
 const MID_D = 'inset(3% 1.5% 3% 1.5% round 28px)';
@@ -2416,6 +2422,10 @@ export default function App() {
             opacity: innerPage ? 1 : headerLogoOpacity, y: innerPage ? 0 : headerLogoY,
             display: 'flex', alignItems: 'center', pointerEvents: 'auto', cursor: 'pointer',
             position: 'relative', top: isMobile ? menuBtn.top : undefined, padding: 0, border: 0, background: 'none',
+            ...(projectsOpen && !isDetailPage && !isMobile && {
+              ...NAV_GLASS,
+              padding: '2px 8px', marginLeft: -8,
+            }),
           }}
           onClick={() => {
             navigateProjectView(false);
@@ -2437,11 +2447,9 @@ export default function App() {
             fontFamily: sans, fontSize: isMobile ? 13 : NAV_FONT, fontWeight: 500,
             color: isDetailPage ? '#000' : innerPage ? '#fff' : headerText, pointerEvents: 'auto',
             visibility: innerPage ? 'visible' : phoneNavVisibility,
-            background: isDetailPage || isMobile ? 'transparent' : 'rgba(108,108,108, .22)',
-            backdropFilter: isMobile ? undefined : 'blur(8px)',
-            WebkitBackdropFilter: isMobile ? undefined : 'blur(8px)',
+            ...(isMobile ? { background: 'transparent', borderRadius: 10 } : NAV_GLASS),
+            ...(isDetailPage && { background: 'transparent' }),
             padding: isMobile ? 0 : '4px 5px 4px 14px',
-            borderRadius: 10,
           }}
         >
           {isMobile ? (
