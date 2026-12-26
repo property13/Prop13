@@ -149,32 +149,41 @@ export function normalizeProject(project, overrides = {}) {
   }
 }
 
-const inBand = (range, band) => !band || !!range && range[1] >= band[1] && range[0] < band[2]
-const bandFor = (bands, label) => bands.find(([name]) => name === label)
+const inBand = (range, band) => !!range && range[1] >= band[1] && range[0] < band[2]
+export const filterValues = value => Array.isArray(value) ? value.filter(Boolean) : value ? [value] : []
+const matchesAny = (selected, predicate) => !selected.length || selected.some(predicate)
+const selectedBands = (bands, value) => {
+  const selected = filterValues(value)
+  return bands.filter(([name]) => selected.includes(name))
+}
 
 export const nameMatches = (entry, query) => normalizeText(query).split(/\s+/).every(term => entry.search.includes(term))
 
 export function matchesProject(entry, filters = {}) {
   const { market, sector, developer, status, type, budget, bhk, size, query } = filters
-  if (market && market !== entry.city && market !== entry.microMarket) return false
-  if (sector && !entry.sectors.includes(sector)) return false
-  if (developer && !entry.developers.includes(developer)) return false
-  if (status && (status !== 'Status unverified' ? entry.status !== status : entry.status != null)) return false
-  if (type && !entry.propertyTypes.includes(type)) return false
-  if (bhk && !entry.configurationOptions.includes(bhk)) return false
+  if (!matchesAny(filterValues(market), value => value === entry.city || value === entry.microMarket)) return false
+  if (!matchesAny(filterValues(sector), value => entry.sectors.includes(value))) return false
+  if (!matchesAny(filterValues(developer), value => entry.developers.includes(value))) return false
+  if (!matchesAny(filterValues(status), value => value === (entry.status ?? 'Status unverified'))) return false
+  const types = filterValues(type).filter(value => entry.propertyTypes.includes(value))
+  const configurations = filterValues(bhk).filter(value => entry.configurationOptions.includes(value))
+  if (filterValues(type).length && !types.length) return false
+  if (filterValues(bhk).length && !configurations.length) return false
   if (!nameMatches(entry, query)) return false
-  const priceBand = bandFor(budgetBands, budget)
-  const sizeBand = bandFor(sizeBands, size)
-  if (!inBand(entry.price, priceBand) || !inBand(entry.area, sizeBand)) return false
-  if (!bhk && !type && !priceBand && !sizeBand) return true
+  const priceBands = selectedBands(budgetBands, budget)
+  const areaBands = selectedBands(sizeBands, size)
+  if (!matchesAny(priceBands, band => inBand(entry.price, band)) ||
+      !matchesAny(areaBands, band => inBand(entry.area, band))) return false
+  if (!configurations.length && !types.length && !priceBands.length && !areaBands.length) return true
   const units = entry.units.filter(unit => unit.choices.length || unit.area || unit.price || unit.type !== entry.project.category)
   if (!units.length) return true
-  const hasUnitChoices = units.some(unit => unit.choices.includes(bhk))
+  const unitChoices = new Set(units.flatMap(unit => unit.choices))
+  const unitTypes = new Set(units.map(unit => unit.type))
   return units.some(unit =>
-    (!bhk || !hasUnitChoices || unit.choices.includes(bhk))
-    && (!type || unit.type === type || !units.some(row => row.type === type))
-    && inBand(unit.price ?? (!entry.hasUnitPrices ? entry.price : null), priceBand)
-    && inBand(unit.area ?? (!entry.hasUnitAreas ? entry.area : null), sizeBand))
+    matchesAny(configurations, value => unit.choices.includes(value) || !unitChoices.has(value))
+    && matchesAny(types, value => unit.type === value || !unitTypes.has(value))
+    && matchesAny(priceBands, band => inBand(unit.price ?? (!entry.hasUnitPrices ? entry.price : null), band))
+    && matchesAny(areaBands, band => inBand(unit.area ?? (!entry.hasUnitAreas ? entry.area : null), band)))
 }
 
 export function projectFilterOptions(entries, typeNames = {}) {

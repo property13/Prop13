@@ -2100,7 +2100,7 @@ function PropertySearch({ onOpen, location }) {
   );
 }
 
-function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter }) {
+function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter, fitted = false }) {
   const [entered, setEntered] = useState(false);
   useEffect(() => {
     if (innerPage || reducedMotion) return;
@@ -2117,8 +2117,10 @@ function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter }) {
     <LogoAnimation
       key={play ? (innerPage ? 'inner' : 'statement') : 'still'}
       play={play}
+      viewBox={fitted ? '58 23 785 235.1' : undefined}
       style={{
-        width: isMobile ? 'min(32vw, 122px)' : 'clamp(132px, 10.5vw, 180px)', height: 'auto', aspectRatio: '516 / 180', display: 'block',
+        width: isMobile ? 'min(32vw, 122px)' : fitted ? 'calc(clamp(132px, 10.5vw, 180px) * .9128)' : 'clamp(132px, 10.5vw, 180px)',
+        height: 'auto', aspectRatio: fitted ? '785 / 235.1' : '516 / 180', display: 'block',
         objectFit: 'contain', filter, visibility: innerPage || reducedMotion || entered ? 'inherit' : 'hidden',
       }}
     />
@@ -2399,6 +2401,7 @@ export default function App() {
       : { top: { duration: VERT_DUR, ease: inOut }, y: { duration: VERT_DUR, ease: inOut } };
 
   const isDetailPage = Boolean(projectId);
+  const glassLogo = projectsOpen && !isDetailPage && !isMobile;
   const siteHeaderHeight = isMobile ? `calc(${MOBILE_HEADER_HEIGHT}px + env(safe-area-inset-top))` : 'clamp(76px, 10vh, 108px)';
   const aboutConnectMessage = 'Hi Property Gallery! I would like to explore your available properties. Could you please share some details and help me arrange a viewing?';
   const aboutConnectUrl = `${WA_URL}?text=${encodeURIComponent(aboutConnectMessage)}`;
@@ -2456,9 +2459,9 @@ export default function App() {
             opacity: innerPage ? 1 : isMobile ? mobileLogoOpacity : headerLogoOpacity, y: innerPage ? 0 : isMobile ? navY : headerLogoY,
             display: 'flex', alignItems: 'center', pointerEvents: 'auto', cursor: 'pointer',
             position: 'relative', top: isMobile ? menuBtn.top : undefined, padding: 0, border: 0, background: 'none',
-            ...(projectsOpen && !isDetailPage && !isMobile && {
+            ...(glassLogo && {
               ...NAV_GLASS,
-              padding: '2px 8px', marginLeft: -8,
+              padding: 6,
             }),
           }}
           onClick={() => {
@@ -2467,7 +2470,7 @@ export default function App() {
           }}
         >
           <HeaderLogo
-            innerPage={innerPage} reducedMotion={reducedMotion} opacity={logoPlayback} isMobile={isMobile}
+            innerPage={innerPage} reducedMotion={reducedMotion} opacity={logoPlayback} isMobile={isMobile} fitted={glassLogo}
             filter={isDetailPage ? 'brightness(0)' : innerPage ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo}
           />
         </motion.button>

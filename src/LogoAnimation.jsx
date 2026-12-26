@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import { lettering, strokes } from './logoPaths'
 import './LogoAnimation.css'
 
-export default function LogoAnimation({ play = true, style }) {
+export default function LogoAnimation({ play = true, style, viewBox = '0 0 860 300' }) {
   return (
-    <motion.svg viewBox="0 0 860 300" fillRule="evenodd" role="img" aria-label="Property Gallery"
+    <motion.svg viewBox={viewBox} fillRule="evenodd" role="img" aria-label="Property Gallery"
       className={play ? 'pg-mark-playing' : undefined} style={style}>
       <g className="pg-slide" fill="#fff" transform="translate(49 0)"
         style={{ '--sequence': 'pg-header-monogram-slide' }}>

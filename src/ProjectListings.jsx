@@ -190,9 +190,8 @@ function AllProjectsView({ location, Showcase, isMobile, onOpen, filters, onFilt
       </div>
 
       <section ref={listingsRef} aria-labelledby="properties-heading" style={listingSection}>
-        <h2 id="properties-heading" style={{ ...sectionHeading, marginBottom: 20 }}>{location?.title ?? 'More Properties'}</h2>
-        <ProjectFilters filters={filters} onChange={onFiltersChange} options={options} fixedMarket={Boolean(location)}
-          count={properties.length} total={entries.length} />
+        <ProjectFilters heading={<h2 id="properties-heading" style={sectionHeading}>{location?.title ?? 'More Properties'}</h2>}
+          filters={filters} onChange={onFiltersChange} options={options} fixedMarket={Boolean(location)} />
         {properties.length === 0 && <p role="status">No properties match these filters.</p>}
         {other.length > 0 && <PropertyGrid properties={other} {...gridProps} />}
       </section>
@@ -271,8 +270,7 @@ function ProjectsView({ location, Showcase, isMobile, onOpen, categoryId, onBack
           style={{ fontFamily: sans, fontSize: isMobile ? 32 : 52, fontWeight: 400, margin: '0 0 24px' }}>
           {category?.title ?? 'All Projects'}
         </h1>
-        <ProjectFilters filters={filters} onChange={onFiltersChange} options={options}
-          count={properties.length} total={entries.length} fixedType />
+        <ProjectFilters filters={filters} onChange={onFiltersChange} options={options} fixedType={categoryId} />
         {properties.length === 0 && <p role="status">No properties match these filters.</p>}
         <div style={{
           display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
