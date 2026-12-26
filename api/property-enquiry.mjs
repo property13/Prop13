@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { MongoClient } from 'mongodb';
+import { connectMongo } from '../server/mongo.mjs';
 
 const COOKIE = 'pg_property_access';
 const ACCESS_SECONDS = 24 * 60 * 60;
@@ -7,16 +7,6 @@ const MOBILE_PATTERNS = new Map([
   ['+91', /^[6-9]\d{9}$/],
   ['+971', /^5\d{8}$/],
 ]);
-let connection;
-
-function connect(uri) {
-  connection ??= new MongoClient(uri, { serverSelectionTimeoutMS: 5000 }).connect().catch((error) => {
-    connection = undefined;
-    throw error;
-  });
-  return connection;
-}
-
 function signature(value, secret) {
   return createHmac('sha256', secret).update(value).digest('base64url');
 }
@@ -76,7 +66,7 @@ export default async function handler(req, res) {
 
   const now = new Date();
   try {
-    const client = await connect(MONGODB_URI);
+    const client = await connectMongo(MONGODB_URI);
     const write = await client.db(MONGODB_DB).collection('propertyEnquiries').updateOne(
       { _id: phone },
       {

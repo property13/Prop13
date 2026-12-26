@@ -1,5 +1,6 @@
 import AboutPage from './AboutPage';
 import LogoAnimation from './LogoAnimation';
+import { AuthModal, ProfileMenu } from './NavModals'
 import { nameMatches } from './propertyFilters'
 import { imageAttributes, imageFallback } from './imageAttributes'
 import homeMedia from './homeMedia.json'
@@ -23,7 +24,9 @@ import { usePropertyAccess } from './usePropertyAccess.js';
 import { useProjectCatalogue } from './useProjectCatalogue.js';
 
 const responsiveImage = (source, sizes, options) => imageAttributes(homeMedia, source, sizes, options);
-const ProjectsView = lazy(() => import('./ProjectListings.jsx'));
+const loadProjectsView = () => import('./ProjectListings.jsx');
+const ProjectsView = lazy(loadProjectsView);
+const preloadProjectsView = () => { void loadProjectsView().catch(() => {}); };
 const ProjectDetail = lazy(() => import('./ProjectDetail.jsx'));
 const PropertyEnquiry = lazy(() => import('./PropertyEnquiry.jsx'));
 const LOGO = '/logo.png';
@@ -169,14 +172,28 @@ function usePageVisible() {
 function HeroMedia({ stage, isMobile, reducedMotion, pageVisible, progress }) {
   const video = useRef(null);
   const [posterLoaded, setPosterLoaded] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const videoSource = stage >= 2 && posterLoaded && !reducedMotion
+  const [visibleSource, setVisibleSource] = useState(null);
+  // Buffer during the title intro so the reveal doesn't also start the network request.
+  const videoSource = posterLoaded && !reducedMotion
     ? (isMobile ? HERO_VIDEO_MOBILE : HERO_VIDEO) : undefined;
+  const revealStarted = stage >= 2;
 
   useEffect(() => {
     const element = video.current;
-    if (!element || !videoSource || !pageVisible) return;
+    if (!element || !videoSource || !pageVisible || !revealStarted) return;
     let wasVisible;
+    let frameId;
+    const onPlaying = () => {
+      if (!element.requestVideoFrameCallback) {
+        setVisibleSource(videoSource);
+        return;
+      }
+      if (frameId !== undefined) element.cancelVideoFrameCallback?.(frameId);
+      frameId = element.requestVideoFrameCallback(() => {
+        frameId = undefined;
+        setVisibleSource(videoSource);
+      });
+    };
     const update = (position) => {
       const visible = position < 1;
       if (visible === wasVisible) return;
@@ -185,15 +202,18 @@ function HeroMedia({ stage, isMobile, reducedMotion, pageVisible, progress }) {
       else element.pause();
     };
     const onTouch = () => { if (progress.get() < 1) element.play().catch(() => {}); };
+    element.addEventListener('playing', onPlaying, { once: true });
     update(progress.get());
     const unsubscribe = progress.on('change', update);
     window.addEventListener('touchstart', onTouch, { once: true, passive: true });
     return () => {
       unsubscribe();
+      element.removeEventListener('playing', onPlaying);
+      if (frameId !== undefined) element.cancelVideoFrameCallback?.(frameId);
       element.pause();
       window.removeEventListener('touchstart', onTouch);
     };
-  }, [pageVisible, progress, videoSource]);
+  }, [pageVisible, progress, revealStarted, videoSource]);
 
   const fill = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
   return (
@@ -204,9 +224,9 @@ function HeroMedia({ stage, isMobile, reducedMotion, pageVisible, progress }) {
         onLoad={() => setPosterLoaded(true)}
         onError={event => { imageFallback(event, HERO_IMG); setPosterLoaded(true); }} style={fill} />
       {videoSource && (
-        <video ref={video} src={videoSource} muted loop playsInline preload="none"
-          aria-hidden="true" onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)}
-          style={{ ...fill, opacity: playing ? 1 : 0, transition: 'opacity .18s ease' }} />
+        <video key={videoSource} ref={video} src={videoSource} muted loop playsInline preload="auto"
+          aria-hidden="true" onError={() => setVisibleSource(null)}
+          style={{ ...fill, opacity: visibleSource === videoSource ? 1 : 0, transition: 'opacity .18s ease' }} />
       )}
     </motion.div>
   );
@@ -1970,6 +1990,7 @@ function ProjectShowcaseReveal({ reveal, onExplore, isMobile, enabled, slideY, l
   );
 }
 
+
 function PropertySearch({ onOpen, location }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -2012,22 +2033,23 @@ function PropertySearch({ onOpen, location }) {
       }
     }}>
       <style>{`
-        .pg-search { margin-inline-start: calc(8px - var(--pg-nav-gap)); border-radius: inherit; }
-        .pg-site-nav:has(> .pg-search-open) > button { visibility: hidden; }
+        .pg-search { margin-inline-end: calc(8px - var(--pg-nav-gap)); border-radius: inherit; }
+        .pg-site-nav:has(> .pg-search-open) > :is(button, .pg-profile) { visibility: hidden; }
         .pg-search-form {
           position: absolute; inset: 0; z-index: 1;
           width: 100%; height: 100%; box-sizing: border-box; margin: 0;
           display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center;
-          background: transparent; color: inherit;
+          background: rgba(108,108,108,.22); color: inherit; backdrop-filter: blur(8px);
           border: 0; border-radius: inherit;
           padding: 0 4px 0 14px;
         }
         .pg-search-form input::placeholder { color: currentColor; opacity: .78; }
         .pg-search-form input:focus { outline: none; }
         .pg-search-form:focus-within { box-shadow: inset 0 0 0 1px currentColor; }
-        @media (max-width: 767px) {
+        @media (max-width: 799px) {
           .pg-site-nav:has(> .pg-search-open) { min-width: min(240px, calc(100vw - 96px)); }
-          .pg-search-form { background: rgba(23, 23, 21, .7); color: #ffffff; backdrop-filter: blur(8px); }
+          .pg-search { margin-inline-end: 0; }
+            .pg-search-form { left: auto; width: min(240px, 92vw); background: rgba(23, 23, 21, .87); color: #ffffff; backdrop-filter: blur(8px); }
         }
         .pg-search-results {
           position: absolute; inset: calc(100% + 6px) 0 auto;
@@ -2038,7 +2060,7 @@ function PropertySearch({ onOpen, location }) {
       `}</style>
       <button ref={trigger} type="button" aria-label="Search properties" aria-expanded={open}
         aria-controls={open ? panelId : undefined} onClick={() => setOpen(!open)}
-        style={{ display: 'grid', visibility: open ? 'hidden' : undefined, placeItems: 'center', width: 44, height: 44, padding: 0, background: 'none', color: 'inherit', border: 0, borderRadius: 6, cursor: 'pointer' }}>
+        className="pg-nav-icon" style={{ visibility: open ? 'hidden' : undefined }}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m16 16 4.5 4.5" />
@@ -2097,7 +2119,7 @@ function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter }) {
       play={play}
       style={{
         width: isMobile ? 'min(32vw, 122px)' : 'clamp(132px, 10.5vw, 180px)', height: 'auto', aspectRatio: '516 / 180', display: 'block',
-        objectFit: 'contain', filter, visibility: innerPage || reducedMotion || entered ? 'visible' : 'hidden',
+        objectFit: 'contain', filter, visibility: innerPage || reducedMotion || entered ? 'inherit' : 'hidden',
       }}
     />
   );
@@ -2113,7 +2135,17 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const dismissOverlays = useCallback(() => { setEnquiryOpen(false); setMenuOpen(false); }, []);
+  const [dialog, setDialog] = useState(null);
+  const [account, setAccount] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/auth/me', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => { if (!controller.signal.aborted && result?.account) setAccount(result.account); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const dismissOverlays = useCallback(() => { setEnquiryOpen(false); setMenuOpen(false); setDialog(null); }, []);
   const [{ projectsOpen, aboutOpen, categoryId: projectCategory, projectId: routeId, scroll }, navigateProjectView] = useProjectNavigation(dismissOverlays);
   const innerPage = projectsOpen || aboutOpen;
   const catalogue = useProjectCatalogue(Boolean(routeId));
@@ -2174,12 +2206,6 @@ export default function App() {
   const updateFilters = useCallback(filters => {
     setProjectFiltersByView(previous => ({ ...previous, [filterScope]: filters }));
   }, [filterScope]);
-  const goFooter = () => {
-    const scrollToFooter = () => footerRef.current?.scrollIntoView({ behavior: 'smooth' });
-    if (!selectedProject) return scrollToFooter();
-    navigateProjectView(true, null, projectCategory);
-    requestAnimationFrame(scrollToFooter);
-  };
   const goAbout = () => {
     navigateProjectView(false, null, null, true);
     window.scrollTo(0, 0);
@@ -2221,13 +2247,21 @@ export default function App() {
 
 
   const panelY = useTransform(sp, [0.36, 0.62], ['100%', '0%']);
+  const logoAfterStatement = useTransform(sp, [0.62, 0.66], [0, 1]);
+  const mobileHeroLogo = useTransform(ep, [0.6, 0.85], [1, 0]);
+  const mobileLogo = useTransform([mobileHeroLogo, logoAfterStatement], ([hero, after]) => Math.max(hero, after));
+  const logoPlayback = isMobile ? mobileLogo : logoAfterStatement;
+  const homeLogoVisibility = useTransform(logoPlayback, value => value > 0 ? 'visible' : 'hidden');
   const headerExit = useTransform(phoneProgress, [0, .16], [0, 1], { ease: smoothStep });
   const headerReturn = useTransform(socialProgress, [.12, .28], [0, 1], { ease: smoothStep });
   const headerLogoY = useTransform([logoY, headerExit, headerReturn],
     ([introY, exit, enter]) => introY - 26 * exit * (1 - enter));
   const headerLogoOpacity = useTransform([logoOpacity, headerExit, headerReturn],
     ([introOpacity, exit, enter]) => introOpacity * (1 - exit * (1 - enter)));
-  const phoneNavVisibility = useTransform(headerLogoOpacity,
+  const navOpacity = useTransform([headerExit, headerReturn], ([exit, enter]) => 1 - exit * (1 - enter));
+  const navY = useTransform(navOpacity, [0, 1], [-26, 0]);
+  const mobileLogoOpacity = useTransform([mobileLogo, navOpacity], ([logo, nav]) => logo * nav);
+  const phoneNavVisibility = useTransform(navOpacity,
     (opacity) => opacity > .01 ? 'visible' : 'hidden');
   const lightHeader = useTransform(
     [panelY, socialProgress],
@@ -2235,7 +2269,6 @@ export default function App() {
   );
   const headerText = useTransform(lightHeader, (light) => light ? '#000' : '#fff');
   const headerLogo = useTransform(lightHeader, (light) => light ? 'brightness(0)' : 'drop-shadow(0 1px 3px rgba(0,0,0,.45))');
-  const headerMenuTint = useTransform(lightHeader, (light) => light ? 'rgba(0,0,0,.06)' : 'rgba(40,42,48,.55)');
   const radH = useTransform(sp, [0.36, 0.5, 0.62], [50, 6, 0]);
   const radV = useTransform(sp, [0.36, 0.5, 0.62], [70, 8, 0]);
   const panelRadius = useMotionTemplate`${radH}% ${radV}%`;
@@ -2321,7 +2354,7 @@ export default function App() {
   };
 
   function chooseMenuItem(label) {
-    menuGo(label === 'Projects' ? goProjects : label === 'About' ? goAbout : goFooter);
+    menuGo(label === 'Projects' ? goProjects : goAbout);
   }
 
   const menuBtn = {
@@ -2419,7 +2452,8 @@ export default function App() {
       >
         <motion.button type="button" aria-label="Property Gallery home"
           style={{
-            opacity: innerPage ? 1 : headerLogoOpacity, y: innerPage ? 0 : headerLogoY,
+            visibility: innerPage ? 'visible' : homeLogoVisibility,
+            opacity: innerPage ? 1 : isMobile ? mobileLogoOpacity : headerLogoOpacity, y: innerPage ? 0 : isMobile ? navY : headerLogoY,
             display: 'flex', alignItems: 'center', pointerEvents: 'auto', cursor: 'pointer',
             position: 'relative', top: isMobile ? menuBtn.top : undefined, padding: 0, border: 0, background: 'none',
             ...(projectsOpen && !isDetailPage && !isMobile && {
@@ -2433,34 +2467,31 @@ export default function App() {
           }}
         >
           <HeaderLogo
-            innerPage={innerPage} reducedMotion={reducedMotion} opacity={logoOpacity} isMobile={isMobile}
+            innerPage={innerPage} reducedMotion={reducedMotion} opacity={logoPlayback} isMobile={isMobile}
             filter={isDetailPage ? 'brightness(0)' : innerPage ? 'drop-shadow(0 1px 3px rgba(0,0,0,.45))' : headerLogo}
           />
         </motion.button>
 
-        <motion.nav className="pg-site-nav"
+        <motion.nav key={isDetailPage ? 'detail' : innerPage ? 'inner' : 'home'} className="pg-site-nav"
           style={{
-            opacity: innerPage ? 1 : headerLogoOpacity,
-            y: innerPage ? 0 : headerLogoY,
+            opacity: innerPage ? 1 : navOpacity,
+            y: innerPage ? 0 : navY,
             position: 'relative', display: 'flex', alignItems: 'center', gap: 'var(--pg-nav-gap)',
-            '--pg-nav-gap': isMobile ? '12px' : NAV_GAP,
+            '--pg-nav-gap': isMobile ? '4px' : NAV_GAP,
             fontFamily: sans, fontSize: isMobile ? 13 : NAV_FONT, fontWeight: 500,
             color: isDetailPage ? '#000' : innerPage ? '#fff' : headerText, pointerEvents: 'auto',
             visibility: innerPage ? 'visible' : phoneNavVisibility,
-            ...(isMobile ? { background: 'transparent', borderRadius: 10 } : NAV_GLASS),
+            ...NAV_GLASS,
             ...(isDetailPage && { background: 'transparent' }),
-            padding: isMobile ? 0 : '4px 5px 4px 14px',
+            padding: '4px 5px',
           }}
         >
-          {isMobile ? (
-            <motion.button className="pg-nav-roll" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu"
-              aria-expanded={menuOpen} aria-controls={menuOpen ? 'pg-mobile-menu' : undefined}
-              style={{ ...menuBtn, background: isDetailPage ? 'transparent' : innerPage ? menuBtn.background : headerMenuTint, color: isDetailPage ? '#000' : innerPage ? menuBtn.color : headerText }}>
-              <RollingNavLabel>Menu</RollingNavLabel>
-            </motion.button>
-          ) : (
+          <PropertySearch key={locationPage?.id ?? (aboutOpen ? 'about' : projectsOpen ? 'projects' : 'home')}
+            location={locationPage} onOpen={openProject} />
+          {!isMobile && (
             <>
-              <button className="pg-nav-roll" type="button" onClick={goProjects} aria-current={projectsOpen ? 'page' : undefined}
+              <button className="pg-nav-roll" type="button" onClick={goProjects}
+                onPointerEnter={preloadProjectsView} onFocus={preloadProjectsView} aria-current={projectsOpen ? 'page' : undefined}
                 style={{ background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', padding: '12px 0' }}>
                 <RollingNavLabel>Projects</RollingNavLabel>
               </button>
@@ -2468,17 +2499,24 @@ export default function App() {
                 style={{ background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', padding: '12px 0' }}>
                 <RollingNavLabel>About</RollingNavLabel>
               </button>
-              <button className="pg-nav-roll" type="button"
-                onClick={goFooter}
-                style={{ background: isDetailPage ? '#000' : CREAM, border: 0, font: 'inherit', color: isDetailPage ? '#fff' : '#000', padding: '12px 25px', lineHeight: '20px', borderRadius: 6, fontWeight: 500, cursor: 'pointer' }}
-              >
-                <RollingNavLabel>Contact</RollingNavLabel>
-              </button>
             </>
           )}
-          {!isMobile && <PropertySearch key={locationPage?.id} location={locationPage} onOpen={openProject} />}  
+          {account ? (
+            <ProfileMenu account={account} onProfile={() => setDialog('auth')} onAccount={setAccount} />
+          ) : (
+            <button className="pg-nav-roll pg-signup" type="button" aria-haspopup="dialog" onClick={() => setDialog('auth')}>
+              <RollingNavLabel>Sign Up</RollingNavLabel>
+            </button>
+          )}
+          {isMobile && <button className="pg-nav-icon" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu"
+            aria-expanded={menuOpen} aria-controls={menuOpen ? 'pg-mobile-menu' : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" /></svg>
+          </button>}
       </motion.nav>
       </header>
+      <AnimatePresence>
+        {dialog === 'auth' && <AuthModal key="auth" mobile={isMobile} account={account} onAccount={setAccount} onClose={() => setDialog(null)} />}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isMobile && menuOpen && (

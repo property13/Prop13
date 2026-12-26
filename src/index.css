@@ -1,6 +1,6 @@
 :root {
   --vh: 1vh;
-  --bg-color: #0e1201;
+  --bg-color: #000;
   --cream-color: #fbefca;
   --gold-color: #f4d35e;
   --gold-dark: #c9971c;
@@ -42,7 +42,12 @@ body {
   html, body { overflow-x: clip; }
 }
 
-.pg-route-message { min-height: 75vh; padding: 130px 5vw 40px; }
+.pg-route-message {
+  min-height: calc(var(--vh) * 100);
+  padding: 130px 5vw 40px;
+  background: var(--bg-color);
+  color: #fff;
+}
 .pg-site-header { padding-top: env(safe-area-inset-top) !important; }
 .pg-mobile-menu > button:first-child { margin-top: env(safe-area-inset-top); }
 .pg-mobile-menu { overflow-y: auto; overscroll-behavior: contain; }

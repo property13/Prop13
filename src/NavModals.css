@@ -1,0 +1,69 @@
+.pg-signup .pg-nav-roll-track > span { white-space: pre }
+.pg-nav-icon, .pg-signup {
+  border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
+  border-radius: 6px; transition: background .2s, transform .2s;
+}
+.pg-nav-icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0 }
+.pg-nav-icon:hover { background: #8883; transform: scale(1.05) }
+.pg-signup { background: white; color: black; padding: 12px 25px; line-height: 20px; white-space: nowrap; box-shadow: inset 0 0 0 1px #0002 }
+.pg-signup:hover { background: #f4f4f4 }
+.pg-profile { position: relative }
+.pg-profile-trigger { display: flex; align-items: center; gap: 7px; min-height: 44px }
+.pg-profile-trigger span { max-width: 15ch; overflow: hidden; text-overflow: ellipsis }
+.pg-profile-trigger svg { flex-shrink: 0 }
+.pg-profile-options {
+  position: absolute; top: calc(100% + 9px); right: 0; min-width: 150px; padding: 5px;
+  border-radius: 10px; background: white; color: #111; box-shadow: 0 12px 30px #0004;
+}
+.pg-profile-options button {
+  display: block; width: 100%; padding: 10px; text-align: left; font: inherit;
+  background: transparent; color: inherit; border: 0; border-radius: 6px; cursor: pointer;
+}
+.pg-profile-options button:hover { background: #f4f4f4 }
+.pg-profile-options p { margin: 8px; font-size: 13px }
+.pg-profile-details dt { margin-top: 18px; color: #606060 }
+.pg-profile-details dd { margin: 4px 0 0 }
+.pg-dialog {
+  position: fixed; inset: 0; margin: 0; border: none; width: 100%; height: 100%;
+  max-width: none; max-height: none; background: rgb(0 0 0 / 35%); padding: 20px 3.8vw;
+  overflow: hidden; overscroll-behavior: contain; color: #111; font: 15px/1.5 "Helvetica Neue", Arial, sans-serif;
+}
+.pg-dialog[open] { display: flex; align-items: center; justify-content: flex-end }
+.pg-dialog::backdrop { background: transparent }
+.pg-panel {
+  position: relative; background: white; border-radius: 18px; padding: 54px 38px 32px;
+  width: min(438px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  box-shadow: 0 18px 70px #0003; scrollbar-width: thin;
+}
+.pg-panel button { cursor: pointer; background: none; color: inherit; border: none; padding: 0; font: inherit; transition: background .2s }
+.pg-panel .pg-close { display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50% }
+.pg-close:hover, .pg-matches button:hover { background: #f4f4f4 }
+.pg-panel h2 { margin: 0 0 14px; font: 500 clamp(28px, 4vw, 36px)/1.12 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.05em }
+.pg-panel p { margin: 0 0 28px; color: #606060; max-width: 35ch }
+.pg-panel label { display: block; margin-top: 21px; font-size: 14px; font-weight: 500 }
+.pg-panel .pg-field { display: flex; align-items: center; margin-top: 8px; border: 1px solid #dadada; border-radius: 9px; padding: 0 14px; transition: border-color .2s }
+.pg-field:focus-within { border-color: #111 }
+.pg-field span { padding-right: 12px; margin-right: 12px; border-right: 1px solid #ddd; font-size: 16px }
+.pg-field input { background: transparent; color: #111; padding: 0; height: 51px; border: 0; outline: none; font: 400 16px Arial,sans-serif; min-width: 0; width: 100% }
+.pg-field input::placeholder { color: #767676; font-size: 14px }
+.pg-panel .pg-submit { width: 100%; margin-top: 26px; background: #101010; color: white; border-radius: 9px; height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px }
+.pg-submit:hover { background: #303030 }
+.pg-submit span { font-size: 21px; transition: transform .2s }
+.pg-submit:hover span { transform: translateX(4px) }
+.pg-switch { color: #606060; text-align: center; margin-top: 20px; font-size: 14px }
+.pg-switch button { color: black; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 5px }
+.pg-notice { font-size: 14px; margin-top: 12px }
+.pg-panel .pg-auth-consent { margin: 12px 0 0; font-size: 13px; max-width: none }
+.pg-panel button:disabled { opacity: .55; cursor: default }
+@media (max-width: 799px) {
+  .pg-profile-trigger span { max-width: clamp(38px, 15vw, 80px) }
+  .pg-signup { padding: 10px clamp(9px, 3vw, 18px) }
+  .pg-nav-icon { width: min(12vw,44px) }
+  .pg-dialog[open] { align-items: flex-end; padding: max(10px,env(safe-area-inset-top)) 0 0 }
+  .pg-panel { width: 100%; border-radius: 18px 18px 0 0; padding: 54px 5vw calc(20px + env(safe-area-inset-bottom)) }
+  .pg-field { padding-inline: 10px }
+  .pg-field input::placeholder { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-panel button, .pg-submit span, .pg-nav-icon { transition: none }
+}
