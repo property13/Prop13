@@ -5,6 +5,7 @@ import { nameMatches } from './propertyFilters'
 import { imageAttributes, imageFallback } from './imageAttributes'
 import homeMedia from './homeMedia.json'
 import { useProjectNavigation } from './useProjectNavigation'
+import { cancelScrollMomentum, scrollPageTo } from './smoothScroll'
 import { HERO_IMG, PROJECT_CATEGORIES, SHOWCASE_PROJECTS } from './showcaseProjects'
 import { WHATSAPP, WA_URL, projectEnquiryUrl } from './propertyContact'
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef, useId, useCallback } from 'react';
@@ -102,7 +103,6 @@ const FOOTER_LOGO = 26;
 const inOut = [0.76, 0, 0.24, 1];
 const outExpo = [0.16, 1, 0.3, 1];
 const outSoft = [0.22, 1, 0.36, 1];
-const SPRING = { stiffness: 120, damping: 25, mass: 0.4 };
 
 const FADE_DELAY = 0.4;
 const SPLIT_DUR = 0.8;
@@ -1172,7 +1172,7 @@ function Footer({ isMobile, footerRef, onProjects, onAbout, pageVisible }) {
         >
           <span style={{ opacity: 0.7 }}>© {year} Property Gallery. All rights reserved.</span>
           <motion.button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => scrollPageTo(0)}
             aria-label="Back to top"
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.94 }}
@@ -2127,6 +2127,30 @@ function HeaderLogo({ innerPage, reducedMotion, opacity, isMobile, filter, fitte
   );
 }
 
+function FloatingWhatsApp({ project, reducedMotion }) {
+  const url = new URL(WA_URL);
+  const text = project
+    ? `Hi Property Gallery, I'm interested in ${project.title}. Please share the latest prices, availability and brochure.\n${window.location.origin}${window.location.pathname}`
+    : "Hi Property Gallery, I'm looking for a property. Can you help me shortlist some options?";
+  url.searchParams.set('text', text);
+  return (
+    <motion.a
+      className="pg-wa-float"
+      href={url.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={project ? `Enquire about ${project.title} on WhatsApp` : 'Chat on WhatsApp'}
+      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={reducedMotion ? undefined : { y: -3 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+      transition={{ duration: reducedMotion ? 0 : 0.22 }}
+    >
+      <img src={ICON_IMG.wa} alt="" width="30" height="30" style={{ objectFit: 'contain' }} />
+    </motion.a>
+  );
+}
+
 export default function App() {
   const [showFounder, setShowFounder] = useState(false);
   const isMobile = useIsMobile();
@@ -2184,15 +2208,15 @@ export default function App() {
 
   const openProjectCategory = (categoryId) => {
     navigateProjectView(true, null, categoryId);
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    requestAnimationFrame(() => scrollPageTo(0, true));
   };
   const goFeaturedProjects = useCallback(() => {
     navigateProjectView(false);
-    requestAnimationFrame(() => document.getElementById('featured-projects')?.scrollIntoView());
+    requestAnimationFrame(() => scrollPageTo(document.getElementById('featured-projects'), true));
   }, [navigateProjectView]);
   const goProjects = () => {
     navigateProjectView(true);
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    requestAnimationFrame(() => scrollPageTo(0, true));
   };
   const backToProjects = () => {
     if (window.history.state?.propertyGallery?.fromProjects) {
@@ -2203,27 +2227,33 @@ export default function App() {
   };
   const openProject = useCallback((project) => {
     navigateProjectView(true, project.id, projectCategory, false, Boolean(locationPage));
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    requestAnimationFrame(() => scrollPageTo(0, true));
   }, [navigateProjectView, projectCategory, locationPage]);
   const updateFilters = useCallback(filters => {
     setProjectFiltersByView(previous => ({ ...previous, [filterScope]: filters }));
   }, [filterScope]);
   const goAbout = () => {
     navigateProjectView(false, null, null, true);
-    window.scrollTo(0, 0);
+    scrollPageTo(0, true);
   };
 
   const { scrollYProgress: enterRaw } = useScroll({ target: stmtRef, offset: ['start end', 'start start'] });
-  const ep = useSpring(enterRaw, SPRING);
+  const ep = enterRaw;
   const introScale = useTransform(ep, [0, 1], [1, 0.92]);
   const introY = useTransform(ep, [0, 1], ['0%', '-6%']);
+  // Compensate for the bottom-origin video scale and its own upward movement.
+  const bottomScroll = useTransform(ep, p => `0 ${V(-94 * p / (1 - .08 * p))}`);
+  const topScroll = useTransform(ep, p => `0 ${V(-102 * p / (1 - .08 * p))}`);
   const introDim = useTransform(ep, [0, 1], [0, 0.65]);
   const logoOpacity = useTransform(ep, [0.55, 0.95], [0, 1]);
   const logoY = useTransform(ep, [0.55, 0.95], [-12, 0]);
 
   const { scrollYProgress: stmtRaw } = useScroll({ target: phoneScrollRef, offset: ['start start', 'end end'] });
-  const stmtOld = useTransform(stmtRaw, [0, stmtA], [0, 1]);
-  const sp = useSpring(stmtOld, SPRING);
+  // Reveal on entry. Spend the next viewport moving the text and panel together.
+  const stmtOld = useTransform(ep, [.08, 1], [0, .26]);
+  const exitEnd = 100 / (stmtVh - 100);
+  const sp = useTransform(stmtRaw, [0, exitEnd, stmtA], [.36, .62, 1]);
+  const statementY = useTransform(stmtRaw, [0, exitEnd], ['0%', '-100%']);
 
   // Preserve the About entrance and divide the remaining scroll into the phone phases.
   const phoneProgress = useTransform(stmtRaw, [stmtA, 1], [0, 1]);
@@ -2286,7 +2316,7 @@ export default function App() {
   const range = (i) => [(i / total) * 0.2, (i / total) * 0.2 + 0.06];
 
   useLayoutEffect(() => {
-    if (!projectsOpen || projectId) window.scrollTo(0, scroll);
+    if (!projectsOpen || projectId) scrollPageTo(scroll, true);
   }, [projectId, projectsOpen, aboutOpen, scroll]);
 
   useEffect(() => {
@@ -2338,6 +2368,7 @@ export default function App() {
 
   useEffect(() => {
     if (!menuOpen || !isMobile) return undefined;
+    cancelScrollMomentum();
     const previousOverflow = document.body.style.overflowY;
     const previousFocus = document.activeElement;
     document.body.style.overflowY = 'hidden';
@@ -2430,6 +2461,19 @@ export default function App() {
         }
         :root, body, #root { font-family: ${sans}; }
         button, input, select, textarea { font-family: inherit; }
+        a.pg-wa-float {
+          position: fixed; z-index: 60;
+          right: calc(18px + env(safe-area-inset-right, 0px));
+          bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--pg-bottom-bar-height, 0px));
+          display: inline-flex; align-items: center; justify-content: center;
+          box-sizing: border-box; width: 52px; height: 52px;
+          background: #106747;
+          text-decoration: none; border: 1px solid #ffffff45; border-radius: 50%;
+          box-shadow: 0 5px 20px #0004;
+        }
+        a.pg-wa-float:hover { background: #095338; }
+        a.pg-wa-float:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+        @media print { a.pg-wa-float { display: none; } }
         .pg-nav-roll-label { position: relative; display: inline-block; line-height: inherit; }
         .pg-nav-roll-name { display: block; opacity: 0; }
         .pg-nav-roll-visual { position: absolute; inset: 0; display: flex; overflow: hidden; }
@@ -2466,7 +2510,7 @@ export default function App() {
           }}
           onClick={() => {
             navigateProjectView(false);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollPageTo(0);
           }}
         >
           <HeaderLogo
@@ -2654,7 +2698,7 @@ export default function App() {
                 y: stage >= 2 ? '0%' : '-50%',
               }}
               transition={wordTransition}
-              style={wordBase}
+              style={{ ...wordBase, translate: topScroll }}
             >
               PROPERTY
             </motion.h1>
@@ -2672,7 +2716,7 @@ export default function App() {
                 y: stage >= 2 ? '-100%' : '-50%',
               }}
               transition={wordTransition}
-              style={wordBase}
+              style={{ ...wordBase, translate: bottomScroll }}
             >
               GALLERY
             </motion.div>
@@ -2683,6 +2727,7 @@ export default function App() {
               transition={{ duration: 0.8, delay: 2.2 }}
               style={{
                 position: 'absolute', left: `${edge}vw`, bottom: isMobile ? '12%' : '5%', zIndex: 30,
+                translate: bottomScroll,
                 maxWidth: isMobile ? '62vw' : 220, fontFamily: sans, fontSize: 13, lineHeight: 1.35, color: '#fff',
               }}
             >
@@ -2706,7 +2751,7 @@ export default function App() {
               style={{
                 position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center',
                 padding: isMobile ? `${V(12)} 6vw ${V(8)}` : `${V(8)} 6vw`,
-                color: CREAM, fontFamily: sans, opacity: stmtOpacity, scale: stmtScale,
+                color: CREAM, fontFamily: sans, opacity: stmtOpacity, scale: stmtScale, y: statementY,
               }}
             >
               <div
@@ -2813,6 +2858,10 @@ export default function App() {
         {!innerPage && <DeveloperLogoSlider />}
       </div>
 
+      {(innerPage || stage === 2) && !dialog && !menuOpen && !enquiryOpen &&
+        (!projectId || (selectedProject && propertyAccess)) && (
+          <FloatingWhatsApp project={selectedProject} reducedMotion={reducedMotion} />
+        )}
       {enquiryOpen && selectedProject && <Suspense fallback={null}>
         <PropertyEnquiry
           projectId={selectedProject.id}

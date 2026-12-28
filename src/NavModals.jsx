@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import './NavModals.css'
+import { cancelScrollMomentum } from './smoothScroll'
 
 function Panel({ mobile, onClose, children }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
   useLayoutEffect(() => {
+    cancelScrollMomentum()
     const dialog = ref.current
     const root = document.documentElement
     const overflow = root.style.overflow

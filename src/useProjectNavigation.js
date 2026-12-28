@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { cancelScrollMomentum } from './smoothScroll'
 
 function readRoute() {
   const [, section, segment, category] = window.location.pathname.split('/')
@@ -28,6 +29,7 @@ export function useProjectNavigation(onBack) {
       }, '')
     }
     const restore = () => {
+      cancelScrollMomentum()
       onBack()
       setView(readRoute())
     }
@@ -45,6 +47,7 @@ export function useProjectNavigation(onBack) {
     const path = aboutOpen ? '/about' : !projectsOpen ? '/' : projectId ? '/projects/' + encodeURIComponent(projectId)
       : categoryId ? '/projects/category/' + encodeURIComponent(categoryId) : '/projects'
     if (path !== location.pathname) {
+      cancelScrollMomentum()
       const previous = history.state?.propertyGallery
       history.replaceState({
         ...history.state,

@@ -149,7 +149,7 @@ export const SHOWCASE_PROJECTS = PROJECTS.slice(0, 4).map((project) => ({
 
 export const PROJECT_CATEGORIES = [
   { id: 'builder-floor', title: 'Builder Floor', image: SHOWCASE_PROJECTS[0].showcaseImage, fallback: EXP_IMG },
-  { id: 'high-rise', title: 'High Rise', image: MUM_IMG },
+  { id: 'high-rise', title: 'High Rise', image: `${import.meta.env.BASE_URL}properties/shared/segments/high-rise-towers.jpg`, fallback: MUM_IMG },
   { id: 'plots', title: 'Plots', image: `${import.meta.env.BASE_URL}properties/shared/segments/plots-cover.jpg` },
   { id: 'villas', title: 'Villas', image: SHOWCASE_PROJECTS[1].showcaseImage, fallback: ALI_IMG },
   { id: 'farm-house', title: 'Farm House', image: `${import.meta.env.BASE_URL}properties/shared/segments/farm-house-cover.jpg` },

@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMotionValue, useReducedMotion } from 'framer-motion'
 import ProjectFilters from './ProjectFilters'
+import { scrollPageTo } from './smoothScroll'
 import { imageFallback, responsiveImage } from './responsiveMedia'
 import { galleryPhoto } from './galleryImages'
 import { matchesProject, projectFilterOptions, projectStatuses } from './propertyFilters'
@@ -9,7 +10,7 @@ import { golfCourseRoadGroups } from './golfCourseRoad'
 import { waterside } from './waterside'
 import { projectLocations, PROJECT_INDEX, ALL_FILTER_OPTIONS, dwarkaGroups, golfGroups, golfCourseRoadCardDetails, launchOrder, listingNames, propertyTypeNames } from './projectCatalogue'
 
-const locationSlides = projectLocations.filter(item => item.id !== 'delhi-ncr')
+const locationSlides = projectLocations.filter(({ id }) => id !== 'delhi-ncr' && id !== 'dubai')
 
 const BG = '#000000'
 const CREAM = '#ffffff'
@@ -178,14 +179,14 @@ function AllProjectsView({ location, Showcase, isMobile, onOpen, filters, onFilt
       <div style={{ position: 'relative', height: '100svh' }}>
         <Showcase
           key={location?.id ?? 'locations'}
-          locations={location ? [locationSlides.find(slide => slide.id === location.id) ?? location] : locationSlides}
+          locations={location ? [location] : locationSlides}
           onLocation={location ? undefined : onOpen}
           banner={Boolean(location)}
           getImage={responsiveImage}
           reveal={reveal}
           isMobile={isMobile}
           enabled
-          onExplore={() => listingsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          onExplore={() => scrollPageTo(listingsRef.current)}
         />
       </div>
 
@@ -249,7 +250,7 @@ function AllProjectsView({ location, Showcase, isMobile, onOpen, filters, onFilt
 }
 
 function ProjectsView({ location, Showcase, isMobile, onOpen, categoryId, onBackToCategories, filters, onFiltersChange, restoreScroll }) {
-  useLayoutEffect(() => { window.scrollTo(0, restoreScroll); }, [categoryId, location, restoreScroll]);
+  useLayoutEffect(() => { scrollPageTo(restoreScroll, true); }, [categoryId, location, restoreScroll]);
   const category = PROJECT_CATEGORIES.find(({ id }) => id === categoryId);
   const entries = useMemo(() => PROJECT_INDEX.filter(entry => entry.propertyTypes.includes(categoryId)), [categoryId]);
   const properties = useMemo(() => entries.filter(entry => matchesProject(entry, { ...filters, type: categoryId })).map(entry => entry.project), [categoryId, entries, filters]);

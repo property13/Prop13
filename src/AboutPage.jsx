@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import './AboutPage.css'
+import { scrollPageTo } from './smoothScroll'
 
 const types = [
   ['Villas', '/media-optimized/emaar-marbella-cover-480-cd21462ea43b.webp', '/media-optimized/sobha-international-city-cover-480-8478dd66460c.webp'],
@@ -92,7 +93,7 @@ export default function AboutPage({ reduced, children, onCategory }) {
           {[...word].map((letter, i) => <b key={i} style={{ animationDelay: (i + w * 8) * 65 + 'ms' }}>{letter}</b>)}
         </span>)}
       </h1>
-      <button onClick={() => experience.current.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })}>
+      <button onClick={() => scrollPageTo(experience.current, reduced)}>
         Scroll down
         <svg width="24" height="56" viewBox="0 0 24 56" aria-hidden="true">
           <path d="M12 0v54m-10-11 10 11 10-11" fill="none" stroke="currentColor"/>

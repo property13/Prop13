@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { cancelScrollMomentum } from './smoothScroll'
 import './Masterplan.css'
 
 const initial = { x: 0, y: 0, scale: 1 }
@@ -71,7 +72,7 @@ function PlanView({ image, onToggle, expanded }) {
 export default function Masterplan({ image }) {
   const dialog = useRef(null)
   return <>
-    <PlanView image={image} onToggle={() => dialog.current.showModal()} />
+    <PlanView image={image} onToggle={() => { cancelScrollMomentum(); dialog.current.showModal() }} />
     {createPortal(<dialog className="plan-dialog" aria-label="Full screen masterplan" ref={dialog}>
       <PlanView image={image} expanded onToggle={() => dialog.current.close()} />
     </dialog>, document.body)}

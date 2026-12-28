@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { responsiveImage } from './responsiveMedia';
 import './PropertyEnquiry.css';
+import { cancelScrollMomentum } from './smoothScroll';
 
 const endpoint = '/api/property-enquiry';
 
@@ -38,6 +39,7 @@ export default function PropertyEnquiry({ onClose, onSaved, onExplore, image, pr
     COUNTRY_CODES.find((item) => item.code === countryCode) || COUNTRY_CODES[0];
 
   useEffect(() => {
+    cancelScrollMomentum();
     const element = dialog.current;
     const previousOverflow = document.body.style.overflow;
     element.showModal();
